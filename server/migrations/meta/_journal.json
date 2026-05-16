@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1778948352181,
+      "tag": "0000_yellow_absorbing_man",
+      "breakpoints": true
+    }
+  ]
+}
