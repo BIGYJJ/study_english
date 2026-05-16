@@ -52,7 +52,7 @@ Total   ████████████████ (~23–42h machine time
 | 1.10 | 安全审查（首次） | 1.1–1.9 | 30m | security-review | 0 high / 0 critical |
 | 1.11 | 合并到 main | 1.10 | 10m | finishing-a-development-branch | 所有 Task squash merge 到 main；MASTER_PLAN.md 复选框打勾 |
 
-- [ ] 1.1 输入校验层
+- [x] 1.1 输入校验层
 - [ ] 1.2 全局错误中间件 + 客户端 ErrorBoundary
 - [ ] 1.3 结构化日志
 - [ ] 1.4 速率限制
