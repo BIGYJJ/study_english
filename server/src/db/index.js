@@ -167,7 +167,20 @@ async function seedIfEmpty() {
     insertEpisode.run(...ep);
   }
 
-  logger.info({ words: wordData.length, examples: exampleData.length, mistakes: mistakeData.length, episodes: episodeData.length }, "Seed complete");
+  // Demo speaking scenarios
+  const insertScenario = sqlite.prepare(
+    "INSERT OR IGNORE INTO speaking_scenarios (id, title, description, context_prompt, level) VALUES (?, ?, ?, ?, ?)"
+  );
+  const scenarioData = [
+    [1, "Ordering at a Cafe", "Practice ordering drinks and food at a coffee shop.", "You are a friendly barista. Greet the customer, take their order, confirm it, and tell them the total. Speak clearly at moderate speed.", "A2"],
+    [2, "Job Interview", "Practice answering common job interview questions.", "You are a friendly HR interviewer for a junior developer position. Ask about strengths, weaknesses, and experience. Be encouraging but professional.", "B2"],
+    [3, "Travel Conversation", "Practice travel English: directions, ordering, hotels.", "You are a helpful local at a tourist destination. Be friendly and give recommendations for attractions, restaurants, and transportation.", "B1"],
+  ];
+  for (const sc of scenarioData) {
+    insertScenario.run(...sc);
+  }
+
+  logger.info({ words: wordData.length, examples: exampleData.length, mistakes: mistakeData.length, episodes: episodeData.length, scenarios: scenarioData.length }, "Seed complete");
 }
 
 function createIndexes() {

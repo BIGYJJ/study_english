@@ -182,3 +182,44 @@ export function isAIConfigured() {
   }
   return !!(config.anthropicApiKey && config.anthropicApiKey !== "your-anthropic-api-key");
 }
+
+// ── Speaking AI ──
+
+export async function roleplayReply(scenarioPrompt, userMessage, history = []) {
+  const messages = [{ role: "system", content: scenarioPrompt }];
+  for (const h of history.slice(-10)) {
+    messages.push({ role: "user", content: h.user });
+    messages.push({ role: "assistant", content: h.assistant });
+  }
+  messages.push({ role: "user", content: userMessage });
+
+  const system = scenarioPrompt;
+  const userContent = history.length > 0
+    ? `Conversation history:\n${history.map(h => `User: ${h.user}\nAssistant: ${h.assistant}`).join("\n")}\n\nUser says: ${userMessage}`
+    : userMessage;
+
+  const text = await callAI(system, userContent);
+  const parsed = safeParseJSON(text);
+  if (parsed.error) {
+    return { reply: text, correction: null };
+  }
+  return {
+    reply: parsed.reply || text,
+    correction: parsed.correction || null,
+  };
+}
+
+export async function scoreSpeech(transcript, scenarioPrompt) {
+  const system = `You are an English speaking coach. Evaluate the user's spoken English transcript against the conversation scenario. Return ONLY valid JSON:
+{
+  "score": number (0-100 overall),
+  "pronunciation": number (0-100),
+  "fluency": number (0-100),
+  "vocabulary": number (0-100),
+  "completeness": number (0-100),
+  "feedback": string (brief feedback in Chinese, 2-3 sentences)
+}`;
+
+  const text = await callAI(system, `Scenario: ${scenarioPrompt}\n\nUser transcript: ${transcript}`);
+  return safeParseJSON(text);
+}
