@@ -469,6 +469,9 @@ function SettingsPage() {
         <SectionCard title="关于">
           <SettingRow label="版本">
             <span style={{ fontSize: 13, color: "var(--ink-3)" }}>v1.0.0</span>
+            <span style={{ fontSize: 11, color: "var(--ink-4)", marginLeft: 8, fontFamily: "var(--font-mono)" }}>
+              (build {window.BUILD_SHA || 'dev'})
+            </span>
           </SettingRow>
           <SettingRow label="隐私政策">
             <a href="#" style={{ fontSize: 13, color: "var(--sky)", textDecoration: "none" }}
