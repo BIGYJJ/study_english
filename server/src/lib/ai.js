@@ -3,7 +3,7 @@ import { config } from "../config.js";
 // Simple Claude/OpenAI compatible wrapper
 // Uses OpenAI SDK for both (OpenAI-compatible Anthropic endpoint, or direct OpenAI)
 
-async function callClaude(systemPrompt, userMessage) {
+async function callClaude(systemPrompt, userMessage, signal) {
   const resp = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -17,6 +17,7 @@ async function callClaude(systemPrompt, userMessage) {
       system: systemPrompt,
       messages: [{ role: "user", content: userMessage }],
     }),
+    signal,
   });
 
   if (!resp.ok) {
@@ -28,7 +29,7 @@ async function callClaude(systemPrompt, userMessage) {
   return data.content[0].text;
 }
 
-async function callOpenAI(systemPrompt, userMessage) {
+async function callOpenAI(systemPrompt, userMessage, signal) {
   const resp = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -43,6 +44,7 @@ async function callOpenAI(systemPrompt, userMessage) {
         { role: "user", content: userMessage },
       ],
     }),
+    signal,
   });
 
   if (!resp.ok) {
@@ -75,8 +77,7 @@ export function safeParseJSON(text) {
   }
 }
 
-async function callDeepSeek(systemPrompt, userMessage) {
-  // DeepSeek Anthropic-compatible endpoint (same format as Claude Messages API)
+async function callDeepSeek(systemPrompt, userMessage, signal) {
   const resp = await fetch(`${config.deepseekBaseUrl}/v1/messages`, {
     method: "POST",
     headers: {
@@ -89,6 +90,7 @@ async function callDeepSeek(systemPrompt, userMessage) {
       system: systemPrompt,
       messages: [{ role: "user", content: userMessage }],
     }),
+    signal,
   });
 
   if (!resp.ok) {
@@ -100,20 +102,20 @@ async function callDeepSeek(systemPrompt, userMessage) {
   return data.content[0].text;
 }
 
-async function callAI(systemPrompt, userMessage) {
+async function callAI(systemPrompt, userMessage, signal) {
   if (config.aiProvider === "openai") {
-    return callOpenAI(systemPrompt, userMessage);
+    return callOpenAI(systemPrompt, userMessage, signal);
   }
   if (config.aiProvider === "deepseek") {
-    return callDeepSeek(systemPrompt, userMessage);
+    return callDeepSeek(systemPrompt, userMessage, signal);
   }
-  return callClaude(systemPrompt, userMessage);
+  return callClaude(systemPrompt, userMessage, signal);
 }
 
 /**
  * Generate word explanation + mnemonic
  */
-export async function explainWord(word) {
+export async function explainWord(word, signal) {
   const system = `You are an English tutor for Chinese speakers. For a given English word, return a JSON object with:
 - "definition_cn": Chinese definition (concise)
 - "definition_en": English definition (concise)
@@ -124,17 +126,27 @@ export async function explainWord(word) {
 
 Return ONLY valid JSON, no markdown wrapping.`;
 
-  const text = await callAI(system, `Word: ${word}`);
+  const text = await callAI(system, `Word: ${word}`, signal);
   return safeParseJSON(text);
 }
-export async function generateExamples(word, count = 2) {
-  const system = `You are an English tutor. Generate example sentences for a given word.
+/**
+ * Generate example sentences for a word.
+ * Contract: always returns Array<{sentence: string, translation: string}>.
+ * On failure (AI error, malformed JSON, etc.), returns empty array [].
+ */
+export async function generateExamples(word, count = 2, signal) {
+  try {
+    const system = `You are an English tutor. Generate example sentences for a given word.
 Return a JSON array of objects, each with "sentence" (English) and "translation" (Chinese).
 Sentences should be natural, varied in context, and at B1-B2 difficulty.
 Return ONLY valid JSON array, no markdown wrapping.`;
-
-  const text = await callAI(system, `Word: ${word}\nGenerate ${count} example sentences.`);
-  return safeParseJSON(text);
+    const text = await callAI(system, `Word: ${word}\nGenerate ${count} example sentences.`, signal);
+    const parsed = safeParseJSON(text);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch {
+    return [];
+  }
 }
 
 /**

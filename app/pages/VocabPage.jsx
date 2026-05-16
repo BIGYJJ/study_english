@@ -12,6 +12,7 @@ function VocabPage() {
   const [showAddWord, setShowAddWord] = useState(false);
   const [newWord, setNewWord] = useState("");
   const [addingWord, setAddingWord] = useState(false);
+  const [warnings, setWarnings] = useState(null);
   const limit = 30;
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -53,10 +54,15 @@ function VocabPage() {
     if (!newWord.trim()) return;
     setAddingWord(true);
     try {
-      await window.api.addWord(newWord.trim(), true);
+      const result = await window.api.addWord(newWord.trim(), true);
       setNewWord("");
       setShowAddWord(false);
       setAddingWord(false);
+      if (result.warnings && result.warnings.length > 0) {
+        setWarnings(result.warnings);
+      } else {
+        setWarnings(null);
+      }
       loadWords();
     } catch (e) {
       alert("添加失败: " + e.message);
@@ -120,6 +126,16 @@ function VocabPage() {
               <button className="btn ghost sm" onClick={() => { setShowAddWord(false); setNewWord(""); }}>取消</button>
             </div>
           </Card>
+        )}
+
+        {warnings && warnings.length > 0 && (
+          <div style={{
+            marginTop: 12, padding: "8px 14px", borderRadius: 10,
+            background: "var(--amber-soft)", color: "#7A5824", fontSize: 12,
+            display: "flex", alignItems: "center", gap: 8
+          }}>
+            <Icon name="zap" size={13} /> AI 注解部分缺失：{warnings.join(", ")}
+          </div>
         )}
 
         {/* Word list */}

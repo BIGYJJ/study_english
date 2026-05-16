@@ -31,13 +31,11 @@ self.addEventListener("fetch", function (event) {
   // Skip non-GET requests
   if (event.request.method !== "GET") return;
 
-  // HTML: NetworkFirst (must see latest version)
-  // This prevents cache-deadlock on new deployments
+  // HTML: NetworkFirst with no-store (must see latest, never serve stale)
   if (event.request.mode === "navigate" || event.request.destination === "document") {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-store" })
         .then(function (response) {
-          // Cache fresh response for offline fallback
           var clone = response.clone();
           caches.open(CACHE_NAME).then(function (c) {
             c.put(event.request, clone);
@@ -45,7 +43,6 @@ self.addEventListener("fetch", function (event) {
           return response;
         })
         .catch(function () {
-          // Offline: serve from cache
           return caches.match(event.request);
         })
     );

@@ -219,37 +219,56 @@ router.post("/", validate(addWordSchema), async (req, res) => {
       .where(eq(schema.words.word, word))
       .get();
 
+    const warnings = [];
     let wordId;
     let aiTimedOut = false;
     if (existing) {
       wordId = existing.id;
     } else {
-      let enriched = { definition: "", pos: "", phonetic: "" };
+      let enriched = null;
       let examples = [];
 
       if (autoEnrich && isAIConfigured()) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 60000);
         try {
-          enriched = await withTimeout(explainWord(word), 30000);
-          examples = await withTimeout(generateExamples(word), 30000);
+          enriched = await explainWord(word, ctrl.signal);
         } catch (aiErr) {
-          aiTimedOut = aiErr.message === "AI_TIMEOUT";
-          logger.warn({ word, timedOut: aiTimedOut, err: aiErr.message }, "AI enrich skipped");
+          warnings.push("AI explain unavailable");
+          logger.warn({ word, err: aiErr.message }, "explainWord failed");
         }
+        try {
+          const raw = await generateExamples(word, ctrl.signal);
+          examples = Array.isArray(raw) ? raw : [];
+          if (!Array.isArray(raw)) warnings.push("AI examples unavailable");
+        } catch (aiErr) {
+          warnings.push("AI examples unavailable");
+          logger.warn({ word, err: aiErr.message }, "generateExamples failed");
+        }
+        clearTimeout(timer);
       }
+
+      // Fallback: if enriched is null/undefined/has .error, use minimal shape
+      if (!enriched || enriched.error) {
+        warnings.push("AI explain unavailable");
+        enriched = { definition: "", definition_cn: "", pos: "", phonetic: "" };
+      }
+
+      const definition = enriched.definition_cn || enriched.definition || "暂无释义";
 
       const result = db
         .insert(schema.words)
         .values({
           word: word,
           pos: enriched.pos || "",
-          definition: enriched.definition_cn || enriched.definition || word,
+          definition: definition,
           phonetic: enriched.phonetic || "",
         })
         .run();
 
       wordId = result.lastInsertRowid;
 
-      // Insert examples
+      // Insert examples (safe iteration)
       for (const ex of examples) {
         db.insert(schema.wordExamples).values({
           wordId,
@@ -281,7 +300,7 @@ router.post("/", validate(addWordSchema), async (req, res) => {
     }
 
     const response = { wordId, existed: !!existing };
-    if (aiTimedOut) response.warning = "AI 注解暂未完成，稍后将自动补充";
+    if (warnings.length > 0) response.warnings = warnings;
     res.json(response);
   } catch (err) {
     console.error("add word error:", err);
