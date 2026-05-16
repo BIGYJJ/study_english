@@ -1,15 +1,16 @@
+// @ts-nocheck — Drizzle ORM generic inference not compatible with checkJs
 import { Router } from "express";
 import { db, schema } from "../db/index.js";
 import { validate } from "../middleware/validation.js";
 import { createArticleSchema } from "../lib/validation.js";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 const router = Router();
 
 // GET /api/articles — article list
 router.get("/", (req, res) => {
   try {
-    const { level, status, page = "1", limit = "20" } = req.query;
+    const { level, page = "1", limit = "20" } = req.query;
 
     let query = db.select().from(schema.articles);
     if (level) query = query.where(eq(schema.articles.level, level));

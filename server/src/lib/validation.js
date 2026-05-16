@@ -28,7 +28,7 @@ export const reviewWordSchema = z.object({
 });
 
 // ── Articles ──
-const cefrLevels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const cefrLevels = /** @type {[string, ...string[]]} */ (["A1", "A2", "B1", "B2", "C1", "C2"]);
 
 export const createArticleSchema = z.object({
   title: z.string().min(1, "请输入标题").max(200),
@@ -38,13 +38,13 @@ export const createArticleSchema = z.object({
 });
 
 // ── Mistakes ──
-const mistakeCategories = [
+const mistakeCategories = /** @type {[string, ...string[]]} */ ([
   "grammar",
   "spelling",
   "word-choice",
   "collocation",
   "logic",
-];
+]);
 
 export const addMistakeSchema = z.object({
   category: z.enum(mistakeCategories, {
