@@ -127,6 +127,14 @@ export const favorites = sqliteTable("favorites", {
   createdAt: text("created_at").default("(datetime('now'))"),
 });
 
+// ── word_deep_dives (AI cache) ──
+export const wordDeepDives = sqliteTable("word_deep_dives", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  wordId: integer("word_id").notNull().references(() => words.id, { onDelete: "cascade" }),
+  payload: text("payload").notNull(),   // JSON string
+  generatedAt: text("generated_at").default("(datetime('now'))"),
+});
+
 // ── settings ──
 export const settings = sqliteTable("settings", {
   id: integer("id").primaryKey({ autoIncrement: true }),

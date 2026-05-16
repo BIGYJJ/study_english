@@ -5,6 +5,7 @@ function App() {
     { path: "/", component: DashboardPage, requireAuth: true },
     { path: "/vocab", component: VocabPage, requireAuth: true },
     { path: "/vocab/review", component: VocabReviewPage, requireAuth: true },
+    { path: "/vocab/:id", component: VocabDetailPage, requireAuth: true },
     { path: "/reading", component: ReadingPage, requireAuth: true },
     { path: "/reading/:id", component: ReadingPage, requireAuth: true },
     { path: "/listening", component: ListeningPage, requireAuth: true },

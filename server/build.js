@@ -11,7 +11,7 @@ fs.mkdirSync(DIST, { recursive: true });
 const files = [
   "UI.jsx", "app/api.js", "app/auth.jsx", "app/router.js", "app/i18n.js",
   "app/pages/LoginPage.jsx", "app/pages/DashboardPage.jsx",
-  "app/pages/VocabPage.jsx", "app/pages/VocabReviewPage.jsx",
+  "app/pages/VocabPage.jsx", "app/pages/VocabReviewPage.jsx", "app/pages/VocabDetailPage.jsx",
   "app/pages/ReadingPage.jsx", "app/pages/ListeningPage.jsx",
   "app/pages/SpeakingPage.jsx", "app/pages/WritingPage.jsx",
   "app/pages/MistakesPage.jsx", "app/pages/StatsPage.jsx",

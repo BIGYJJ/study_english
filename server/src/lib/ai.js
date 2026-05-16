@@ -235,3 +235,47 @@ export async function scoreSpeech(transcript, scenarioPrompt) {
   const text = await callAI(system, `Scenario: ${scenarioPrompt}\n\nUser transcript: ${transcript}`);
   return safeParseJSON(text);
 }
+
+/**
+ * Deep dive analysis for a word. Returns structured data with senses, examples,
+ * collocations, etymology, cultural notes and related words.
+ * Best-effort: any field may be empty on AI failure.
+ */
+export async function wordDeepDive(word, baseDef, signal) {
+  const system = `You are an expert English lexicographer and etymologist for Chinese English learners.
+Analyze the given word deeply. Return ONLY valid JSON, no markdown:
+
+{
+  "senses": [{ "definition_cn": "释义", "definition_en": "definition", "register": "formal|informal|literary|neutral" }],
+  "example_sentences": [{ "sentence": "English sentence", "translation": "中文翻译", "context": "academic|daily|business|literary" }],
+  "collocations": [{ "pattern": "verb + word", "meaning": "中文含义", "example": "English example" }],
+  "etymology": "词源说明（中文）",
+  "cultural_notes": "典故/文化背景/常见误用（中文）",
+  "related_words": [{ "word": "related", "relation": "synonym|antonym|near-synonym|word-family" }]
+}
+
+Requirements:
+- senses: at least 2, covering different uses
+- example_sentences: at least 4, varied context
+- collocations: at least 3 common patterns
+- etymology: concise (1-2 sentences in Chinese)
+- cultural_notes: if none applicable, empty string
+- related_words: at least 3`;
+
+  try {
+    const prompt = `Word: ${word}${baseDef ? `\nBasic definition: ${baseDef}` : ""}`;
+    const text = await callAI(system, prompt, signal);
+    const parsed = safeParseJSON(text);
+    if (parsed.error) return { _error: parsed.error };
+    return {
+      senses: Array.isArray(parsed.senses) ? parsed.senses : [],
+      example_sentences: Array.isArray(parsed.example_sentences) ? parsed.example_sentences : [],
+      collocations: Array.isArray(parsed.collocations) ? parsed.collocations : [],
+      etymology: typeof parsed.etymology === "string" ? parsed.etymology : "",
+      cultural_notes: typeof parsed.cultural_notes === "string" ? parsed.cultural_notes : "",
+      related_words: Array.isArray(parsed.related_words) ? parsed.related_words : [],
+    };
+  } catch {
+    return { _error: "AI deep dive unavailable" };
+  }
+}

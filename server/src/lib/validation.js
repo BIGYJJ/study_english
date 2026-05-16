@@ -90,3 +90,9 @@ export const startSpeakingSessionSchema = z.object({
 export const sendSpeakingMessageSchema = z.object({
   text: z.string().min(1, "请输入消息").max(2000),
 });
+
+// ── AI deep dive ──
+export const wordDeepDiveSchema = z.object({
+  word: z.string().min(1).max(100),
+  definition: z.string().max(500).optional(),
+});
