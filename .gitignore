@@ -1,3 +1,15 @@
 node_modules/
 .claude/worktrees/
 dist/
+@"
+
+# OS / Editor
+.history/
+.vscode/
+.idea/
+
+# Env
+.env
+.env.local
+.env.*.local
+"@ | Add-Content .gitignore

@@ -238,7 +238,7 @@ router.post("/", validate(addWordSchema), async (req, res) => {
           logger.warn({ word, err: aiErr.message }, "explainWord failed");
         }
         try {
-          const raw = await generateExamples(word, ctrl.signal);
+          const raw = await generateExamples(word, 2, ctrl.signal);
           examples = Array.isArray(raw) ? raw : [];
           if (!Array.isArray(raw)) warnings.push("AI examples unavailable");
         } catch (aiErr) {
