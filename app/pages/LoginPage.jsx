@@ -14,10 +14,31 @@ function LoginPage() {
     if (user) navigate("/");
   }, [user]);
 
+  const [fieldErrors, setFieldErrors] = useState({});
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setFieldErrors({});
     setSubmitting(true);
+    // Client-side password check for registration
+    if (mode === "register") {
+      if (password.length < 8) {
+        setFieldErrors({ password: "密码至少需要 8 位" });
+        setSubmitting(false);
+        return;
+      }
+      if (!/[a-zA-Z]/.test(password)) {
+        setFieldErrors({ password: "密码必须包含字母" });
+        setSubmitting(false);
+        return;
+      }
+      if (!/[0-9]/.test(password)) {
+        setFieldErrors({ password: "密码必须包含数字" });
+        setSubmitting(false);
+        return;
+      }
+    }
     try {
       if (mode === "login") {
         await login(email, password);
@@ -27,6 +48,7 @@ function LoginPage() {
       navigate("/");
     } catch (err) {
       setError(err.message);
+      if (err.fields) setFieldErrors(err.fields);
     } finally {
       setSubmitting(false);
     }
@@ -97,10 +119,15 @@ function LoginPage() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {mode === "register" && (
-              <InputField label="昵称" value={name} onChange={setName} placeholder="你的名字" />
+              <InputField label="昵称" value={name} onChange={setName} placeholder="你的名字" error={fieldErrors.name} />
             )}
-            <InputField label="邮箱" value={email} onChange={setEmail} placeholder="you@example.com" type="email" />
-            <InputField label="密码" value={password} onChange={setPassword} placeholder="至少 6 位" type="password" />
+            <InputField label="邮箱" value={email} onChange={setEmail} placeholder="you@example.com" type="email" error={fieldErrors.email} />
+            <InputField label="密码" value={password} onChange={setPassword} placeholder={mode === "register" ? "至少 8 位，含字母和数字" : "至少 6 位"} type="password" error={fieldErrors.password} />
+            {mode === "register" && (
+              <div style={{ fontSize: 11, color: "var(--ink-4)", lineHeight: 1.6 }}>
+                密码要求：至少 8 位，必须包含<strong>字母</strong>和<strong>数字</strong>
+              </div>
+            )}
           </div>
 
           <button className="btn primary lg" type="submit" disabled={submitting}
@@ -118,15 +145,19 @@ function LoginPage() {
   );
 }
 
-function InputField({ label, value, onChange, placeholder, type = "text" }) {
+function InputField({ label, value, onChange, placeholder, type = "text", error }) {
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <span style={{ fontSize: 11.5, color: "var(--ink-3)", fontWeight: 500 }}>{label}</span>
       <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         style={{
-          height: 42, padding: "0 14px", borderRadius: 10, border: "1px solid var(--border)",
+          height: 42, padding: "0 14px", borderRadius: 10,
+          border: `1px solid ${error ? "var(--rose)" : "var(--border)"}`,
           background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none",
         }} />
+      {error && (
+        <span style={{ fontSize: 11, color: "var(--rose)" }}>{error}</span>
+      )}
     </label>
   );
 }

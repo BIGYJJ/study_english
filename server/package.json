@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint src/",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:verify": "node -e \"const b=require('fs').readFileSync('../dist/app.bundle.js','utf-8');const checks=['window.api','App','Icon','useAuth','ErrorBoundary','BottomNav'];const m=checks.filter(c=>!b.includes(c));if(m.length){console.error('MISSING:',m);process.exit(1)}else{console.log('Build verify: all exports present ('+checks.length+' checks)')}\""
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

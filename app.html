@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#B85030" />
+  <link rel="manifest" href="/manifest.json" />
   <title>Lumen — AI 英语学习</title>
   <!-- Theme init: must run BEFORE tokens.css to prevent FART (flash of wrong theme) -->
   <script>
@@ -65,6 +67,38 @@
 
   <script type="text/babel" data-presets="env,react">
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+
+  <script>
+    // Service Worker registration with update detection
+    (function() {
+      // Escape hatch: ?reset-sw=1 clears all SW state
+      if (window.location.search.indexOf('reset-sw=1') !== -1) {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            regs.forEach(function(r) { r.unregister(); });
+          });
+        }
+        caches.keys().then(function(keys) {
+          keys.forEach(function(k) { caches.delete(k); });
+        }).then(function() {
+          window.location.href = window.location.pathname;
+        });
+        return;
+      }
+
+      if (!('serviceWorker' in navigator)) return;
+
+      // Reload page when new SW takes over
+      var refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function() {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    })();
   </script>
 </body>
 </html>

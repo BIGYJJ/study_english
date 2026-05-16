@@ -32,7 +32,10 @@ async function request(method, path, body) {
       clearToken();
       window.location.hash = "#/login";
     }
-    throw new Error(data.error || "请求失败");
+    const err = new Error(data.error || "请求失败");
+    err.status = res.status;
+    err.fields = data.fields || null;
+    throw err;
   }
   return data;
 }

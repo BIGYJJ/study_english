@@ -581,6 +581,9 @@ Agent C — 设置模块
 [ ] sbom.json 已生成
 [ ] BLOCKERS.md 为空，或所有阻塞项都有结论
 [ ] AUTOMATION_PLAYBOOK.md / MASTER_PLAN.md 全部复选框打勾
+[ ] 浏览器 DevTools 全程无 console error 跑完一遍：注册 → 登录 → 加词 → 复习 → 登出
+[ ] 部署新版本后旧浏览器普通刷新（非 hard refresh）能看到新内容
+[ ] npm run dev 与 npm run build && npm start 行为完全一致（同一组手测脚本两边跑结果一致）
 ```
 
 ---

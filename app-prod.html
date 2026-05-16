@@ -37,11 +37,34 @@
   <!-- Production bundle: all app code compiled + minified by esbuild -->
   <script src="/dist/app.bundle.js"></script>
 
-  <!-- Service Worker -->
+  <!-- Service Worker with update detection -->
   <script>
-    if ('serviceWorker' in navigator) {
+    (function() {
+      if (window.location.search.indexOf('reset-sw=1') !== -1) {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            regs.forEach(function(r) { r.unregister(); });
+          });
+        }
+        caches.keys().then(function(keys) {
+          keys.forEach(function(k) { caches.delete(k); });
+        }).then(function() {
+          window.location.href = window.location.pathname;
+        });
+        return;
+      }
+
+      if (!('serviceWorker' in navigator)) return;
+
+      var refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function() {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
       navigator.serviceWorker.register('/sw.js').catch(function() {});
-    }
+    })();
   </script>
 </body>
 </html>

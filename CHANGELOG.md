@@ -2,6 +2,13 @@
 
 All notable changes to Lumen are documented in this file.
 
+## [1.0.1] — 2026-05-17
+
+### Fixed
+- **Bug 1**: Register form lacked password rule display. Backend returned `{error, fields}` but frontend discarded per-field errors. Fix: `api.js` preserves `err.fields`; `LoginPage.jsx` shows per-field errors with red border + hint text, password rules displayed proactively in register mode.
+- **Bug 2**: Service Worker cache deadlock caused black screen on refresh. HTML was CacheFirst preventing new version from loading. Fix: HTML → NetworkFirst, static assets → CacheFirst; added `controllerchange` listener for auto-reload on SW update; added `?reset-sw=1` escape hatch for cache clearing.
+- **Bug 3**: Missing `build:verify` script and `controllerchange` SW listener. Added build verification step checking all key exports in production bundle.
+
 ## [1.0.0] — 2026-05-17
 
 ### Added

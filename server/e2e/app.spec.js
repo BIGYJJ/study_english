@@ -221,3 +221,25 @@ test("E5: Rate limit shows appropriate response", async ({ page }) => {
 
   expect(got429).toBe(true);
 });
+
+// Bug 1 regression: weak password must show field-specific error
+test("E6: Weak password registration shows field error", async ({ page }) => {
+  await page.goto("/#/login");
+  await page.waitForSelector('input[type="email"]', { timeout: 15000 });
+
+  // Switch to register mode
+  await page.click('button:has-text("注册")');
+  await page.waitForTimeout(300);
+
+  // Fill form with weak password
+  await page.fill('input[placeholder="你的名字"]', "测试");
+  await page.fill('input[type="email"]', `b1_${Date.now()}@test.com`);
+  await page.fill('input[type="password"]', "123456");
+  await page.click('button[type="submit"]');
+
+  // Should see field-level error on password, NOT just generic error
+  await page.waitForTimeout(1000);
+  const body = await page.textContent("body");
+  // Must contain specific password rule hints, not just generic "request failed"
+  expect(body).toMatch(/至少.*8.*位|密码必须包含字母|密码必须包含数字|字母.*数字/);
+});
