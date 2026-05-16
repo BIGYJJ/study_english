@@ -39,7 +39,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..", "..");
 
 // Serve all static files (CSS, JSX, JS) from project root
-app.use(express.static(root, { index: false }));
+// 1-hour cache for performance; immutable assets (icons, fonts) get 1 year
+const staticOpts = {
+  index: false,
+  maxAge: "1h",
+  setHeaders: (res, filePath) => {
+    if (/\.(png|svg|woff2?)$/.test(filePath)) {
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    }
+  },
+};
+app.use(express.static(root, staticOpts));
 
 // GET / → the real app
 app.get("/", (_req, res) => {
