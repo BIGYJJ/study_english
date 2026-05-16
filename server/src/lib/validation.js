@@ -74,11 +74,19 @@ export const aiReviewWritingSchema = z.object({
   topic: z.string().max(500).default(""),
 });
 
+// ── Listening ──
+export const dictationSchema = z.object({
+  episodeId: z.number().int().positive("无效的节目ID"),
+  sentenceIndex: z.number().int().min(0, "无效的句子索引"),
+  userInput: z.string().min(1, "请输入听写内容"),
+  correctText: z.string().min(1, "正确文本不能为空"),
+});
+
 // ── Speaking ──
 export const startSpeakingSessionSchema = z.object({
   scenarioId: z.number().int().positive("无效的场景ID"),
 });
 
 export const sendSpeakingMessageSchema = z.object({
-  text: z.string().min(1, "请输入消息内容").max(2000),
+  text: z.string().min(1, "请输入消息").max(2000),
 });

@@ -9,6 +9,7 @@ export const users = sqliteTable("users", {
   targetLevel: text("target_level").default("B2"),
   dailyGoalMinutes: integer("daily_goal_minutes").default(30),
   dailyNewWords: integer("daily_new_words").default(20),
+  deletedAt: text("deleted_at"),
   createdAt: text("created_at").default("(datetime('now'))"),
 });
 
@@ -102,6 +103,18 @@ export const speakingSessions = sqliteTable("speaking_sessions", {
   scenarioId: integer("scenario_id").notNull().references(() => speakingScenarios.id),
   score: integer("score").default(0),
   feedback: text("feedback").default(""),
+  createdAt: text("created_at").default("(datetime('now'))"),
+});
+
+// ── listening_episodes ──
+export const listeningEpisodes = sqliteTable("listening_episodes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  source: text("source").default(""),
+  audioUrl: text("audio_url").default(""),
+  transcript: text("transcript").notNull(),
+  level: text("level").default("B1"),
+  durationSeconds: integer("duration_seconds").default(0),
   createdAt: text("created_at").default("(datetime('now'))"),
 });
 

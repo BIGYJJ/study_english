@@ -21,6 +21,8 @@ import mistakeRoutes from "./routes/mistakes.js";
 import statRoutes from "./routes/stats.js";
 import aiRoutes from "./routes/ai.js";
 import speakingRoutes from "./routes/speaking.js";
+import listeningRoutes from "./routes/listening.js";
+import settingsRoutes from "./routes/settings.js";
 import clientErrorRoutes from "./routes/client-error.js";
 
 const app = express();
@@ -58,6 +60,8 @@ app.use("/api/mistakes", authMiddleware, mistakeRoutes);
 app.use("/api/stats", authMiddleware, statRoutes);
 app.use("/api/ai", authMiddleware, aiLimiter, aiRoutes);
 app.use("/api/speaking", authMiddleware, speakingRoutes);
+app.use("/api/listening", authMiddleware, listeningRoutes);
+app.use("/api/settings", authMiddleware, settingsRoutes);
 
 // Client error reporting (public)
 app.use("/api/log/client-error", clientErrorRoutes);

@@ -112,20 +112,6 @@ async function seedIfEmpty() {
     insertMistake.run(...m);
   }
 
-  // Speaking scenarios
-  const insertScenario = sqlite.prepare(
-    "INSERT OR IGNORE INTO speaking_scenarios (id, title, description, context_prompt, level) VALUES (?, ?, ?, ?, ?)"
-  );
-  const scenarioData = [
-    [1, "Ordering at a Cafe", "Practice ordering drinks and food at a coffee shop. Learn common expressions for cafes.", "You are a friendly barista at a busy coffee shop. Greet the customer, take their order (ask what they want to drink and eat), confirm the order, and tell them the total price. Keep the conversation natural and casual. The customer is a Chinese English learner — speak clearly and at moderate speed.", "A2"],
-    [2, "Job Interview", "Practice answering common job interview questions in English. Build professional vocabulary.", "You are a friendly HR interviewer at a tech company conducting an interview for a junior software developer position. Ask typical interview questions: introduce yourself, strengths and weaknesses, why this company, experience with projects. Be encouraging but professional. The candidate is a Chinese English learner.", "B2"],
-    [3, "Travel Conversation", "Practice travel-related English conversations: asking directions, ordering, checking into hotels.", "You are a helpful local at a popular tourist destination. The traveler (a Chinese English learner) may ask for directions, restaurant recommendations, or local tips. Be friendly and helpful. Speak naturally but clearly. Answer questions about nearby attractions, transportation, and local customs.", "B1"],
-  ];
-  for (const s of scenarioData) {
-    insertScenario.run(...s);
-  }
-  logger.info("  Speaking scenarios: 3");
-
   const insertSession = sqlite.prepare(
     "INSERT INTO study_sessions (user_id, module, duration_minutes, created_at) VALUES (?, ?, ?, ?)"
   );
@@ -144,7 +130,44 @@ async function seedIfEmpty() {
     }
   }
 
-  logger.info({ words: wordData.length, examples: exampleData.length, mistakes: mistakeData.length }, "Seed complete");
+  // Demo listening episodes
+  const insertEpisode = sqlite.prepare(
+    "INSERT INTO listening_episodes (id, title, source, audio_url, transcript, level, duration_seconds) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  );
+  const episodeData = [
+    [
+      1,
+      "Daily News: Climate Change",
+      "BBC",
+      "",
+      "Climate change is one of the most pressing issues of our time. Scientists warn that rising temperatures could lead to catastrophic consequences. Governments around the world are taking action to reduce carbon emissions. However, much more needs to be done to meet global targets. Renewable energy sources are becoming more affordable and accessible.",
+      "B2",
+      180,
+    ],
+    [
+      2,
+      "The History of Coffee",
+      "Podcast",
+      "",
+      "Coffee originated in Ethiopia over a thousand years ago. Legend has it that a goat herder discovered coffee after noticing his goats became energetic after eating coffee berries. From Ethiopia, coffee spread to Yemen and then to the rest of the world. Today, coffee is one of the most traded commodities on the planet. Millions of people depend on coffee for their livelihoods.",
+      "B1",
+      240,
+    ],
+    [
+      3,
+      "Introduction to Machine Learning",
+      "Tech Talk",
+      "",
+      "Machine learning is a subset of artificial intelligence. It allows computers to learn from data without being explicitly programmed. There are three main types of machine learning: supervised learning, unsupervised learning, and reinforcement learning. Each type has its own strengths and is suited to different kinds of problems. The field is advancing rapidly and transforming many industries.",
+      "C1",
+      300,
+    ],
+  ];
+  for (const ep of episodeData) {
+    insertEpisode.run(...ep);
+  }
+
+  logger.info({ words: wordData.length, examples: exampleData.length, mistakes: mistakeData.length, episodes: episodeData.length }, "Seed complete");
 }
 
 export async function initializeDatabase() {

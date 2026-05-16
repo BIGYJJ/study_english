@@ -16,6 +16,17 @@ CREATE TABLE `articles` (
 	`created_at` text DEFAULT '(datetime(''now''))'
 );
 --> statement-breakpoint
+CREATE TABLE `listening_episodes` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`title` text NOT NULL,
+	`source` text DEFAULT '',
+	`audio_url` text DEFAULT '',
+	`transcript` text NOT NULL,
+	`level` text DEFAULT 'B1',
+	`duration_seconds` integer DEFAULT 0,
+	`created_at` text DEFAULT '(datetime(''now''))'
+);
+--> statement-breakpoint
 CREATE TABLE `mistakes` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`user_id` integer NOT NULL,
@@ -35,6 +46,26 @@ CREATE TABLE `settings` (
 	`key` text NOT NULL,
 	`value` text NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE TABLE `speaking_scenarios` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`title` text NOT NULL,
+	`description` text DEFAULT '',
+	`context_prompt` text NOT NULL,
+	`level` text DEFAULT 'B1',
+	`created_at` text DEFAULT '(datetime(''now''))'
+);
+--> statement-breakpoint
+CREATE TABLE `speaking_sessions` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`user_id` integer NOT NULL,
+	`scenario_id` integer NOT NULL,
+	`score` integer DEFAULT 0,
+	`feedback` text DEFAULT '',
+	`created_at` text DEFAULT '(datetime(''now''))',
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`scenario_id`) REFERENCES `speaking_scenarios`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE TABLE `study_sessions` (
@@ -69,6 +100,7 @@ CREATE TABLE `users` (
 	`target_level` text DEFAULT 'B2',
 	`daily_goal_minutes` integer DEFAULT 30,
 	`daily_new_words` integer DEFAULT 20,
+	`deleted_at` text,
 	`created_at` text DEFAULT '(datetime(''now''))'
 );
 --> statement-breakpoint

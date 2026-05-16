@@ -79,6 +79,21 @@ window.api = {
   radar: () => request("GET", "/stats/radar"),
   heatmap: () => request("GET", "/stats/heatmap"),
 
+  // AI
+  explainWord: (word) => request("POST", "/ai/explain", { word }),
+  generateExamples: (word, count = 2) => request("POST", "/ai/examples", { word, count }),
+  readingQuestion: (paragraph) => request("POST", "/ai/reading-question", { paragraph }),
+  reviewWriting: (essay, topic = "") => request("POST", "/ai/review-writing", { essay, topic }),
+
+  // Listening
+  listeningEpisodes: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request("GET", `/listening/episodes?${qs}`);
+  },
+  listeningEpisodeDetail: (id) => request("GET", `/listening/episodes/${id}`),
+  submitDictation: (episodeId, sentenceIndex, userInput, correctText) =>
+    request("POST", "/listening/dictation", { episodeId, sentenceIndex, userInput, correctText }),
+
   // Speaking
   speakingScenarios: () => request("GET", "/speaking/scenarios"),
   speakingScenario: (id) => request("GET", `/speaking/scenarios/${id}`),
@@ -86,9 +101,14 @@ window.api = {
   sendSpeakingMessage: (sessionId, text) => request("POST", `/speaking/sessions/${sessionId}/message`, { text }),
   endSpeakingSession: (sessionId) => request("POST", `/speaking/sessions/${sessionId}/end`),
 
-  // AI
-  explainWord: (word) => request("POST", "/ai/explain", { word }),
-  generateExamples: (word, count = 2) => request("POST", "/ai/examples", { word, count }),
-  readingQuestion: (paragraph) => request("POST", "/ai/reading-question", { paragraph }),
-  reviewWriting: (essay, topic = "") => request("POST", "/ai/review-writing", { essay, topic }),
+  // Settings
+  getProfile: () => request("GET", "/settings/profile"),
+  updateProfile: (data) => request("PUT", "/settings/profile", data),
+  changePassword: (currentPassword, newPassword) =>
+    request("PUT", "/settings/password", { currentPassword, newPassword }),
+  getPreferences: () => request("GET", "/settings/preferences"),
+  updatePreferences: (data) => request("PUT", "/settings/preferences", data),
+  exportData: () => request("GET", "/settings/export"),
+  deleteAccount: () => request("POST", "/settings/delete-account"),
+  exportAnki: () => request("POST", "/settings/export-anki"),
 };
