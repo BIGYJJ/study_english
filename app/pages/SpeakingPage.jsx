@@ -186,7 +186,7 @@ function SpeakingPage() {
   if (view === "loading") {
     return (
       <AppShell active="speaking" user={user} topbar={<TopBar title="口语" />}>
-        <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 36px 60px" }}>
+        <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           <div style={{ marginBottom: 24 }}>
             <Skeleton height={24} width="40%" />
             <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
@@ -204,7 +204,7 @@ function SpeakingPage() {
   if (view === "error") {
     return (
       <AppShell active="speaking" user={user} topbar={<TopBar title="口语" />}>
-        <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 36px 60px" }}>
+        <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           <ErrorState message={errorMessage} onRetry={loadScenarios} />
         </div>
       </AppShell>
@@ -215,7 +215,7 @@ function SpeakingPage() {
   if (view === "empty") {
     return (
       <AppShell active="speaking" user={user} topbar={<TopBar title="口语" />}>
-        <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 36px 60px" }}>
+        <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           <EmptyState
             icon="mic"
             title="暂无口语场景"
@@ -240,7 +240,7 @@ function SpeakingPage() {
 
     return (
       <AppShell active="speaking" user={user} topbar={<TopBar title="口语" breadcrumbs={["口语", selectedScenario?.title, "评分结果"]} />}>
-        <div style={{ maxWidth: 680, margin: "0 auto", padding: "24px 36px 60px" }}>
+        <div style={{ maxWidth: 680, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           <Card style={{ textAlign: "center", marginBottom: 24 }}>
             <div style={{
               width: 80, height: 80, borderRadius: "50%",
@@ -420,7 +420,7 @@ function SpeakingPage() {
 
   return (
     <AppShell active="speaking" user={user} topbar={<TopBar title="口语" />}>
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 36px 60px" }}>
+      <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         <div style={{ marginBottom: 24 }}>
           <h2 className="serif" style={{ fontSize: 20, fontWeight: 600, margin: "0 0 8px" }}>
             <Icon name="mic" size={22} style={{ marginRight: 8, verticalAlign: -4 }} />

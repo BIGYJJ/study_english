@@ -7,6 +7,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const mobile = window.isMobile ? window.isMobile() : window.innerWidth <= 768;
 
   // Redirect if already logged in
   useEffect(() => {
@@ -34,29 +35,40 @@ function LoginPage() {
   if (user) return null;
 
   return (
-    <div className="lumen" style={{ display: "flex", height: "100%", background: "var(--paper)" }}>
-      {/* Left — brand */}
+    <div className="lumen" style={{ display: "flex", height: "100%", background: "var(--paper)", flexDirection: mobile ? "column" : "row" }}>
+      {/* Brand section */}
       <div style={{
-        flex: 1, padding: "56px 64px", display: "flex", flexDirection: "column", justifyContent: "space-between",
-        background: "linear-gradient(160deg, #F5F2E9 0%, #FAF9F5 50%, #F8E9DF 100%)",
+        flex: mobile ? '0 0 auto' : 1,
+        padding: mobile ? "32px var(--page-px) 20px" : "56px 64px",
+        display: "flex", flexDirection: "column", justifyContent: mobile ? "flex-start" : "space-between",
+        gap: mobile ? 16 : 0,
+        background: "linear-gradient(160deg, var(--paper-2) 0%, var(--paper) 50%, var(--coral-tint) 100%)",
+        ...(mobile ? { borderBottom: '1px solid var(--border)' } : {}),
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <LumenMark size={28} />
-          <span className="serif" style={{ fontSize: 22, fontWeight: 600 }}>Lumen</span>
+          <LumenMark size={mobile ? 24 : 28} />
+          <span className="serif" style={{ fontSize: mobile ? 20 : 22, fontWeight: 600 }}>Lumen</span>
         </div>
         <div>
-          <h1 className="serif" style={{ fontSize: 44, fontWeight: 500, letterSpacing: -0.8, lineHeight: 1.1, margin: 0 }}>
+          <h1 className="serif" style={{ fontSize: mobile ? 24 : 44, fontWeight: 500, letterSpacing: -0.8, lineHeight: 1.1, margin: 0 }}>
             Read, listen, speak —<br /><em style={{ color: "var(--coral)", fontStyle: "italic" }}>thoughtfully</em>.
           </h1>
-          <p style={{ fontSize: 15, color: "var(--ink-2)", marginTop: 16, maxWidth: 400, lineHeight: 1.6 }}>
-            Lumen 把间隔重复、AI 释义、跟读纠音和写作批改放在一个安静的工作台里。
-          </p>
+          {!mobile && (
+            <p style={{ fontSize: 15, color: "var(--ink-2)", marginTop: 16, maxWidth: 400, lineHeight: 1.6 }}>
+              Lumen 把间隔重复、AI 释义、跟读纠音和写作批改放在一个安静的工作台里。
+            </p>
+          )}
         </div>
         <div style={{ fontSize: 12, color: "var(--ink-4)" }}>本地优先 · AI 驱动 · 隐私安全</div>
       </div>
 
-      {/* Right — form */}
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 40 }}>
+      {/* Form section */}
+      <div style={{
+        flex: mobile ? '1' : 1,
+        display: "flex", alignItems: mobile ? "flex-start" : "center",
+        justifyContent: "center", padding: mobile ? `24px var(--page-px)` : 40,
+        overflow: 'auto',
+      }}>
         <form onSubmit={handleSubmit} style={{ width: "100%", maxWidth: 380 }}>
           {/* Mode toggle */}
           <div style={{ display: "flex", background: "var(--paper-2)", padding: 4, borderRadius: 10, marginBottom: 28, width: "fit-content" }}>

@@ -108,7 +108,7 @@ function VocabReviewPage() {
     }>
       <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
         {/* Progress bar */}
-        <div style={{ padding: "14px 36px 0" }}>
+        <div style={{ padding: `14px var(--page-px) 0` }}>
           <Bar value={((currentIndex + (showAnswer ? 1 : 0)) / cards.length) * 100} height={3} />
         </div>
 
@@ -158,7 +158,7 @@ function VocabReviewPage() {
 
             {/* Rating buttons */}
             {showAnswer && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginTop: 20 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "var(--grid-cols-4)", gap: 10, marginTop: 20 }}>
                 {[
                   { label: "完全忘记", key: "1", tone: "#B85850" },
                   { label: "勉强", key: "2", tone: "#D4A857" },

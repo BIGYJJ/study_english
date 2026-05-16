@@ -12,26 +12,7 @@ function VocabPage() {
   const [showAddWord, setShowAddWord] = useState(false);
   const [newWord, setNewWord] = useState("");
   const [addingWord, setAddingWord] = useState(false);
-  const [favSet, setFavSet] = useState(new Set());
-  const [favMap, setFavMap] = useState({});
   const limit = 30;
-
-  async function loadFavorites() {
-    try {
-      const data = await window.api.favorites();
-      const wordFavs = (data.grouped.word || []);
-      const set = new Set();
-      const map = {};
-      for (const f of wordFavs) {
-        set.add(f.itemId);
-        map[f.itemId] = f.id;
-      }
-      setFavSet(set);
-      setFavMap(map);
-    } catch (e) {
-      console.warn("loadFavorites failed:", e.message);
-    }
-  }
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   async function loadWords() {
@@ -57,7 +38,7 @@ function VocabPage() {
     }
   }
 
-  useEffect(() => { loadWords(); loadDueCount(); loadFavorites(); }, [page, search]);
+  useEffect(() => { loadWords(); loadDueCount(); }, [page, search]);
 
   function handleSearch() {
     setPage(1);
@@ -66,16 +47,6 @@ function VocabPage() {
 
   function handleSearchKey(e) {
     if (e.key === "Enter") handleSearch();
-  }
-
-  async function handleToggleFav(wordId, e) {
-    e.stopPropagation();
-    try {
-      await window.api.toggleFavorite("word", wordId);
-      loadFavorites();
-    } catch (err) {
-      console.warn("toggle fav error:", err.message);
-    }
   }
 
   async function handleAddWord() {
@@ -115,7 +86,7 @@ function VocabPage() {
         </>
       }/>
     }>
-      <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 36px 60px" }}>
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         {/* Due banner */}
         {dueCount > 0 && (
           <Card padding={18} style={{ background: "linear-gradient(120deg, #FFFCF6 30%, #F1D9CC 130%)", border: "none", marginBottom: 20 }}>
@@ -177,7 +148,7 @@ function VocabPage() {
             <Card padding={0}>
               {words.map((w, i) => (
                 <div key={w.id} style={{
-                  display: "grid", gridTemplateColumns: "180px 1fr 80px 100px 36px",
+                  display: "grid", gridTemplateColumns: "var(--table-vocab-cols)",
                   alignItems: "center", gap: 14, padding: "14px 18px",
                   borderTop: i === 0 ? "none" : "1px solid var(--border-soft)",
                   cursor: "pointer",
@@ -198,10 +169,6 @@ function VocabPage() {
                   <span style={{ fontSize: 12, color: w.nextReviewAt && w.nextReviewAt <= new Date().toISOString() ? "var(--coral)" : "var(--ink-3)", textAlign: "right", fontWeight: w.nextReviewAt && w.nextReviewAt <= new Date().toISOString() ? 500 : 400 }}>
                     {w.nextReviewAt ? (new Date(w.nextReviewAt) <= new Date() ? "今天" : w.nextReviewAt.slice(0, 10)) : "从未复习"}
                   </span>
-                  <button className="btn ghost sm" onClick={(e) => handleToggleFav(w.id, e)}
-                    style={{ padding: "2px 4px", justifyContent: "center" }}>
-                    <Icon name="heart" size={16} fill={favSet.has(w.id) ? "var(--coral)" : "none"} />
-                  </button>
                 </div>
               ))}
             </Card>

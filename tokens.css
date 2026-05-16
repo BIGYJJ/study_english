@@ -56,6 +56,152 @@
   --shadow-md:  0 10px 30px -10px rgba(40,30,15,.18), 0 0 0 1px rgba(40,30,15,.05);
   --shadow-lg:  0 24px 60px -20px rgba(40,30,15,.25), 0 0 0 1px rgba(40,30,15,.06);
   --inset:      inset 0 0 0 1px rgba(40,30,15,.06);
+
+  /* Responsive layout tokens */
+  --page-px: 36px;
+  --topbar-px: 28px;
+  --grid-cols-4: repeat(4, 1fr);
+  --grid-cols-3: repeat(3, 1fr);
+  --grid-cols-6: repeat(6, 1fr);
+  --table-vocab-cols: 180px 1fr 80px 100px;
+  --table-mistakes-cols: 1fr 1fr 200px 80px;
+  --base-font-size: 14px;
+}
+
+/* ── Dark mode via system preference ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Surfaces — dark neutral palette */
+    --paper:        #1A1A1C;
+    --paper-2:      #232325;
+    --paper-3:      #2D2D30;
+    --surface:      #2A2A2D;
+    --ink:          #EBEBEB;
+    --ink-2:        #C8C8C8;
+    --ink-3:        #9A9A9A;
+    --ink-4:        #7A7A7A;
+    --ink-5:        #5A5A5A;
+    --border:       #3A3A3D;
+    --border-soft:  #2E2E31;
+    --border-strong:#4A4A4E;
+
+    /* Brand — slightly desaturated for dark readability */
+    --coral:        #D0765A;
+    --coral-hover:  #C0684A;
+    --coral-soft:   #3D2520;
+    --coral-tint:   #2D1D18;
+
+    /* Semantic — maintain identity, soften */
+    --sage:         #8A9A62;
+    --sage-soft:    #2A3020;
+    --amber:        #D4A560;
+    --amber-soft:   #3A3020;
+    --rose:         #C87068;
+    --rose-soft:    #3A2020;
+    --sky:          #6A9AAA;
+    --sky-soft:     #202830;
+
+    /* Shadows — dark base with subtle light outline */
+    --shadow-sm:  0 1px 2px rgba(0,0,0,.20), 0 0 0 1px rgba(255,255,255,.04);
+    --shadow:     0 2px 6px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.05);
+    --shadow-md:  0 10px 30px -10px rgba(0,0,0,.40), 0 0 0 1px rgba(255,255,255,.06);
+    --shadow-lg:  0 24px 60px -20px rgba(0,0,0,.50), 0 0 0 1px rgba(255,255,255,.06);
+    --inset:      inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+}
+
+/* ── Dark mode via manual override ── */
+[data-theme="dark"] {
+  /* Surfaces — dark neutral palette */
+  --paper:        #1A1A1C;
+  --paper-2:      #232325;
+  --paper-3:      #2D2D30;
+  --surface:      #2A2A2D;
+  --ink:          #EBEBEB;
+  --ink-2:        #C8C8C8;
+  --ink-3:        #9A9A9A;
+  --ink-4:        #7A7A7A;
+  --ink-5:        #5A5A5A;
+  --border:       #3A3A3D;
+  --border-soft:  #2E2E31;
+  --border-strong:#4A4A4E;
+
+  /* Brand — slightly desaturated for dark readability */
+  --coral:        #D0765A;
+  --coral-hover:  #C0684A;
+  --coral-soft:   #3D2520;
+  --coral-tint:   #2D1D18;
+
+  /* Semantic — maintain identity, soften */
+  --sage:         #8A9A62;
+  --sage-soft:    #2A3020;
+  --amber:        #D4A560;
+  --amber-soft:   #3A3020;
+  --rose:         #C87068;
+  --rose-soft:    #3A2020;
+  --sky:          #6A9AAA;
+  --sky-soft:     #202830;
+
+  /* Shadows — dark base with subtle light outline */
+  --shadow-sm:  0 1px 2px rgba(0,0,0,.20), 0 0 0 1px rgba(255,255,255,.04);
+  --shadow:     0 2px 6px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.05);
+  --shadow-md:  0 10px 30px -10px rgba(0,0,0,.40), 0 0 0 1px rgba(255,255,255,.06);
+  --shadow-lg:  0 24px 60px -20px rgba(0,0,0,.50), 0 0 0 1px rgba(255,255,255,.06);
+  --inset:      inset 0 0 0 1px rgba(255,255,255,.06);
+}
+
+/* ── Light mode forced override (overrides system dark preference) ── */
+[data-theme="light"] {
+  /* Surfaces — light warm-paper palette */
+  --paper:        #FAF9F5;
+  --paper-2:      #F5F2E9;
+  --paper-3:      #EFEBDE;
+  --surface:      #FFFFFF;
+  --ink:          #1B1A17;
+  --ink-2:        #3D3A33;
+  --ink-3:        #6B6760;
+  --ink-4:        #9A958A;
+  --ink-5:        #C4BFB1;
+  --border:       #E5E0D0;
+  --border-soft:  #EFEADB;
+  --border-strong:#C9C2AE;
+
+  /* Brand */
+  --coral:        #C96442;
+  --coral-hover:  #B5573A;
+  --coral-soft:   #F1D9CC;
+  --coral-tint:   #F8E9DF;
+
+  /* Semantic */
+  --sage:         #6F7A4E;
+  --sage-soft:    #DCE0CA;
+  --amber:        #C8924B;
+  --amber-soft:   #F1E1C2;
+  --rose:         #B85850;
+  --rose-soft:    #F1D6D2;
+  --sky:          #4A7A8C;
+  --sky-soft:     #D6E3E8;
+
+  /* Shadows — warm paper */
+  --shadow-sm:  0 1px 2px rgba(40,30,15,.04), 0 0 0 1px rgba(40,30,15,.04);
+  --shadow:     0 2px 6px rgba(40,30,15,.05), 0 0 0 1px rgba(40,30,15,.05);
+  --shadow-md:  0 10px 30px -10px rgba(40,30,15,.18), 0 0 0 1px rgba(40,30,15,.05);
+  --shadow-lg:  0 24px 60px -20px rgba(40,30,15,.25), 0 0 0 1px rgba(40,30,15,.06);
+  --inset:      inset 0 0 0 1px rgba(40,30,15,.06);
+}
+
+/* ── Mobile responsive overrides (max-width: 768px) ── */
+@media (max-width: 768px) {
+  :root {
+    --page-px: 16px;
+    --topbar-px: 12px;
+    --grid-cols-4: repeat(2, 1fr);
+    --grid-cols-3: repeat(1, 1fr);
+    --grid-cols-6: repeat(3, 1fr);
+    --table-vocab-cols: 1fr;
+    --table-mistakes-cols: 1fr;
+    --base-font-size: 13px;
+  }
 }
 
 /* Reset within Lumen artboards (scoped via .lumen) */
@@ -68,7 +214,7 @@
   background: var(--paper);
   font-feature-settings: 'ss01','cv11';
   -webkit-font-smoothing: antialiased;
-  font-size: 14px;
+  font-size: var(--base-font-size);
   line-height: 1.5;
   height: 100%;
   width: 100%;
@@ -105,3 +251,19 @@
 .lumen *::-webkit-scrollbar { width: 6px; height: 6px; }
 .lumen *::-webkit-scrollbar-thumb { background: rgba(40,30,15,.12); border-radius: 4px; }
 .lumen *::-webkit-scrollbar-track { background: transparent; }
+
+/* Dark mode button refinements */
+@media (prefers-color-scheme: dark) {
+  .lumen .btn.ghost:hover { background: rgba(255,255,255,.06); }
+  .lumen .btn.soft { background: var(--paper-3); }
+  .lumen .btn.soft:hover { background: var(--border-soft); }
+  .lumen .btn.outline:hover { background: var(--paper-3); }
+  .lumen ::selection { background: var(--coral-soft); }
+  .lumen *::-webkit-scrollbar-thumb { background: rgba(255,255,255,.10); }
+}
+[data-theme="dark"] .lumen .btn.ghost:hover { background: rgba(255,255,255,.06); }
+[data-theme="dark"] .lumen .btn.soft { background: var(--paper-3); }
+[data-theme="dark"] .lumen .btn.soft:hover { background: var(--border-soft); }
+[data-theme="dark"] .lumen .btn.outline:hover { background: var(--paper-3); }
+[data-theme="dark"] .lumen ::selection { background: var(--coral-soft); }
+[data-theme="dark"] .lumen *::-webkit-scrollbar-thumb { background: rgba(255,255,255,.10); }

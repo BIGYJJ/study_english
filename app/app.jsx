@@ -26,32 +26,8 @@ function App() {
 
 function ProtectedRouter({ routes }) {
   const { user, loading } = useAuth();
-  const [onboardingDone, setOnboardingDone] = useState(
-    () => localStorage.getItem("lumen_onboarding_done") === "true"
-  );
-  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
 
-  // Check server-side onboarding status on login
-  useEffect(() => {
-    if (!user || onboardingDone) {
-      setCheckingOnboarding(false);
-      return;
-    }
-
-    // Check if onboarding_done is stored in server settings
-    window.api.getProfile()
-      .then((data) => {
-        const settings = data.settings || {};
-        if (settings.onboarding_done === "true") {
-          localStorage.setItem("lumen_onboarding_done", "true");
-          setOnboardingDone(true);
-        }
-      })
-      .catch(() => { /* proceed to onboarding if profile fetch fails */ })
-      .finally(() => setCheckingOnboarding(false));
-  }, [user]);
-
-  if (loading || checkingOnboarding) {
+  if (loading) {
     return (
       <div className="lumen" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>
         <div style={{ textAlign: "center" }}>
@@ -76,22 +52,6 @@ function ProtectedRouter({ routes }) {
   if (path === "/login" && user) {
     window.location.hash = "#/";
     return null;
-  }
-
-  // Show onboarding modal for new users
-  if (user && !onboardingDone) {
-    return (
-      <>
-        <Router routes={routes} />
-        <OnboardingModal
-          open={true}
-          onComplete={() => {
-            setOnboardingDone(true);
-            window.location.hash = "#/";
-          }}
-        />
-      </>
-    );
   }
 
   return <Router routes={routes} />;

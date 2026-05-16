@@ -27,7 +27,7 @@ function ReadingList({ user }) {
   }, [page]);
 
   if (loading) return <AppShell active="reading" user={user} topbar={<TopBar title="阅读" />}>
-    <div style={{ padding: 36 }}><SkeletonLines /></div>
+    <div style={{ padding: `0 var(--page-px)` }}><SkeletonLines /></div>
   </AppShell>;
 
   if (error) return <AppShell active="reading" user={user} topbar={<TopBar title="阅读" />}>
@@ -36,7 +36,7 @@ function ReadingList({ user }) {
 
   return (
     <AppShell active="reading" user={user} topbar={<TopBar title="阅读" />}>
-      <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 36px 60px" }}>
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         {articles.length === 0 ? (
           <EmptyState icon="book" title="文库为空" description="粘贴文章或让 AI 推荐适合你水平的阅读材料" />
         ) : (
@@ -79,26 +79,6 @@ function ReadingDetail({ id, user }) {
   const [words, setWords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [isFav, setIsFav] = useState(false);
-
-  async function loadFavorites() {
-    try {
-      const data = await window.api.favorites();
-      const articleFavs = (data.grouped.article || []);
-      setIsFav(articleFavs.some((f) => f.itemId === parseInt(id)));
-    } catch (e) {
-      console.warn("loadFavorites failed:", e.message);
-    }
-  }
-
-  async function handleToggleFav() {
-    try {
-      await window.api.toggleFavorite("article", parseInt(id));
-      setIsFav((v) => !v);
-    } catch (e) {
-      console.warn("toggle fav error:", e.message);
-    }
-  }
 
   useEffect(() => {
     setLoading(true);
@@ -108,10 +88,8 @@ function ReadingDetail({ id, user }) {
       .finally(() => setLoading(false));
   }, [id]);
 
-  useEffect(() => { if (id) loadFavorites(); }, [id]);
-
   if (loading) return <AppShell active="reading" user={user} topbar={<TopBar breadcrumbs={["阅读", "..."]} />}>
-    <div style={{ padding: 36 }}><SkeletonLines /></div>
+    <div style={{ padding: `0 var(--page-px)` }}><SkeletonLines /></div>
   </AppShell>;
 
   if (error) return <AppShell active="reading" user={user} topbar={<TopBar breadcrumbs={["阅读", "详情"]} />}>
@@ -121,17 +99,12 @@ function ReadingDetail({ id, user }) {
   return (
     <AppShell active="reading" user={user} topbar={
       <TopBar breadcrumbs={["阅读", article?.title]} right={
-        <>
-          <button className="btn ghost sm" onClick={handleToggleFav} style={{ gap: 4 }}>
-            <Icon name="heart" size={16} fill={isFav ? "var(--coral)" : "none"} />
-          </button>
-          <button className="btn ghost sm" onClick={() => navigate("/reading")}>
-            <Icon name="chevron" size={12} style={{ transform: "rotate(180deg)" }} /> 返回列表
-          </button>
-        </>
+        <button className="btn ghost sm" onClick={() => navigate("/reading")}>
+          <Icon name="chevron" size={12} style={{ transform: "rotate(180deg)" }} /> 返回列表
+        </button>
       }/>
     }>
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 36px 60px" }}>
+      <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         <h1 className="serif" style={{ fontSize: 28, fontWeight: 500, marginBottom: 8 }}>{article.title}</h1>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
           <Pill tone="neutral" size="xs">{article.level}</Pill>

@@ -39,7 +39,7 @@ const ICONS = {
   zap: 'M13 2 3 14h7l-1 8 11-12h-7l1-8z',
   globe: 'M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20zM2 12h20M12 2a14 14 0 0 1 0 20 14 14 0 0 1 0-20z',
   mute: 'M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6',
-  heart: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
+  moreVertical: 'M12 6v.01M12 12v.01M12 18v.01',
 };
 function Icon({ name, size = 18, stroke = 1.7, fill = 'none', style }) {
   const d = ICONS[name];
@@ -162,7 +162,6 @@ const NAV = [
   { id: 'writing',   label: '写作',   icon: 'pen' },
   { section: '复习' },
   { id: 'mistakes',  label: '错题本', icon: 'pulse' },
-  { id: 'favorites', label: '收藏',   icon: 'heart' },
   { id: 'stats',     label: '分析',   icon: 'target' },
 ];
 
@@ -248,28 +247,147 @@ function Sidebar({ active = 'home', compact = false, user = {}, streak = 0 }) {
   );
 }
 
+// ---- BottomNav (mobile) ----
+const BOTTOM_NAV_MAIN = [
+  { id: 'home',      label: '今日',   icon: 'home' },
+  { id: 'vocab',     label: '词汇',   icon: 'layers' },
+  { id: 'reading',   label: '阅读',   icon: 'book' },
+  { id: 'listening', label: '听力',   icon: 'ear' },
+];
+const BOTTOM_NAV_MORE = [
+  { id: 'speaking',  label: '口语',   icon: 'mic' },
+  { id: 'writing',   label: '写作',   icon: 'pen' },
+  { id: 'mistakes',  label: '错题本', icon: 'pulse' },
+  { id: 'stats',     label: '分析',   icon: 'target' },
+  { id: 'settings',  label: '设置',   icon: 'settings' },
+];
+
+function BottomNav({ active = 'home' }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  function go(id) {
+    setMoreOpen(false);
+    window.location.hash = id === 'home' ? '#/' : `#/${id}`;
+  }
+
+  const isMoreActive = BOTTOM_NAV_MORE.some(m => m.id === active);
+
+  return (
+    <React.Fragment>
+      {/* Slide-up More menu backdrop */}
+      {moreOpen && (
+        <div
+          onClick={() => setMoreOpen(false)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 20,
+            background: 'rgba(0,0,0,.35)', backdropFilter: 'blur(2px)',
+          }}
+        />
+      )}
+      {/* Slide-up More menu */}
+      <div style={{
+        position: 'fixed', bottom: moreOpen ? 60 : -300, left: 0, right: 0, zIndex: 25,
+        background: 'var(--surface)', borderTop: '1px solid var(--border)',
+        borderRadius: '18px 18px 0 0', padding: '8px 12px 20px',
+        boxShadow: 'var(--shadow-lg)',
+        transition: 'bottom .3s var(--ease-spring)',
+      }}>
+        <div style={{ width: 32, height: 4, borderRadius: 2, background: 'var(--border)', margin: '0 auto 12px' }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
+          {BOTTOM_NAV_MORE.map(m => {
+            const on = m.id === active;
+            return (
+              <div key={m.id} onClick={() => go(m.id)} style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+                padding: '10px 6px', borderRadius: 12, cursor: 'pointer',
+                background: on ? 'var(--coral-soft)' : 'transparent',
+                color: on ? 'var(--coral)' : 'var(--ink-2)',
+                transition: 'background .15s',
+              }}>
+                <Icon name={m.icon} size={20} stroke={on ? 2 : 1.6} />
+                <span style={{ fontSize: 11, fontWeight: on ? 500 : 400 }}>{m.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom bar */}
+      <nav style={{
+        position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 30,
+        height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-evenly',
+        background: 'var(--surface)', borderTop: '1px solid var(--border)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0)',
+      }}>
+        {BOTTOM_NAV_MAIN.map(m => {
+          const on = m.id === active;
+          return (
+            <div key={m.id} onClick={() => go(m.id)} style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+              cursor: 'pointer', color: on ? 'var(--coral)' : 'var(--ink-4)',
+              transition: 'color .15s',
+            }}>
+              <Icon name={m.icon} size={20} stroke={on ? 2.2 : 1.6} />
+              <span style={{ fontSize: 10, fontWeight: on ? 600 : 400 }}>{m.label}</span>
+            </div>
+          );
+        })}
+        {/* More tab */}
+        <div onClick={() => setMoreOpen(!moreOpen)} style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+          cursor: 'pointer', color: isMoreActive ? 'var(--coral)' : moreOpen ? 'var(--ink)' : 'var(--ink-4)',
+          transition: 'color .15s',
+        }}>
+          <Icon name="moreVertical" size={20} stroke={isMoreActive ? 2.2 : 1.6} />
+          <span style={{ fontSize: 10, fontWeight: isMoreActive ? 600 : 400 }}>更多</span>
+        </div>
+      </nav>
+    </React.Fragment>
+  );
+}
+
 // ---- AppShell ----
 function AppShell({ active, children, topbar, scroll = true, user, streak }) {
+  const mobile = useMobile();
+
   return (
-    <div className="lumen" style={{ display: 'flex', height: '100%', width: '100%' }}>
-      <Sidebar active={active} user={user} streak={streak} />
-      <main style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--paper)' }}>
+    <div className="lumen" style={{ display: 'flex', height: '100%', width: '100%', flexDirection: mobile ? 'column' : 'row' }}>
+      {!mobile && <Sidebar active={active} user={user} streak={streak} />}
+      <main style={{
+        flex: 1, minWidth: 0, height: mobile ? '100%' : '100%',
+        display: 'flex', flexDirection: 'column', background: 'var(--paper)',
+        paddingBottom: mobile ? 56 : 0,
+      }}>
         {topbar}
         <div style={{ flex: 1, overflow: scroll ? 'auto' : 'hidden' }}>
           {children}
         </div>
       </main>
+      {mobile && <BottomNav active={active} />}
     </div>
   );
 }
+
+// ---- useMobile hook (shared) ----
+function useMobile(breakpoint = 768) {
+  const [mobile, setMobile] = useState(window.innerWidth <= breakpoint);
+  useEffect(() => {
+    const handler = () => setMobile(window.innerWidth <= breakpoint);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, [breakpoint]);
+  return mobile;
+}
+// Also expose as a plain function for non-React contexts
+function isMobile(breakpoint = 768) { return window.innerWidth <= breakpoint; }
 
 // ---- Top bar ----
 function TopBar({ title, eyebrow, right, breadcrumbs }) {
   return (
     <header style={{
       height: 60, flex: '0 0 auto', borderBottom: '1px solid var(--border)',
-      display: 'flex', alignItems: 'center', gap: 14, padding: '0 28px',
-      background: 'rgba(250,249,245,.85)', backdropFilter: 'blur(12px)',
+      display: 'flex', alignItems: 'center', gap: 14, padding: '0 var(--topbar-px)',
+      background: 'var(--paper)', backdropFilter: 'blur(12px)',
       WebkitBackdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 5,
     }}>
       <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
@@ -472,4 +590,4 @@ class ErrorBoundary extends React.Component {
 }
 
 // Export to window so other files can import
-Object.assign(window, { Icon, Pill, Avatar, Bar, Sparkline, Card, Sidebar, AppShell, TopBar, LumenMark, NAV, Toast, Modal, Skeleton, EmptyState, ErrorState, ErrorBoundary });
+Object.assign(window, { Icon, Pill, Avatar, Bar, Sparkline, Card, Sidebar, AppShell, TopBar, LumenMark, NAV, Toast, Modal, Skeleton, EmptyState, ErrorState, ErrorBoundary, BottomNav, useMobile, isMobile, BOTTOM_NAV_MAIN, BOTTOM_NAV_MORE });

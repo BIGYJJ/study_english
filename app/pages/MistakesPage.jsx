@@ -6,31 +6,8 @@ function MistakesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [favSet, setFavSet] = useState(new Set());
 
-  async function loadFavorites() {
-    try {
-      const data = await window.api.favorites();
-      const mistakeFavs = (data.grouped.mistake || []);
-      const set = new Set();
-      for (const f of mistakeFavs) {
-        set.add(f.itemId);
-      }
-      setFavSet(set);
-    } catch (e) {
-      console.warn("loadFavorites failed:", e.message);
-    }
-  }
-
-  async function handleToggleFav(mistakeId, e) {
-    e.stopPropagation();
-    try {
-      await window.api.toggleFavorite("mistake", mistakeId);
-      loadFavorites();
-    } catch (err) {
-      console.warn("toggle fav error:", err.message);
-    }
-  }
+  async function load() {
     setLoading(true);
     try {
       const params = categoryFilter ? { category: categoryFilter } : {};
@@ -44,7 +21,7 @@ function MistakesPage() {
     }
   }
 
-  useEffect(() => { load(); loadFavorites(); }, [categoryFilter]);
+  useEffect(() => { load(); }, [categoryFilter]);
 
   const categoryLabel = { grammar: "语法", spelling: "拼写", "word-choice": "用词", collocation: "搭配", logic: "逻辑衔接" };
   const categoryTone = { grammar: "rose", spelling: "amber", "word-choice": "coral", collocation: "sky", logic: "sage" };
@@ -55,10 +32,10 @@ function MistakesPage() {
         <button className="btn outline sm" onClick={() => alert("导出 Anki 功能即将上线")}><Icon name="refresh" size={12} /> 导出 Anki</button>
       }/>
     }>
-      <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 36px 60px" }}>
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         {/* Stats bar */}
         {stats && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 24 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "var(--grid-cols-3)", gap: 12, marginBottom: 24 }}>
             <Card padding={16}>
               <div style={{ fontSize: 11, color: "var(--ink-4)", letterSpacing: 1, textTransform: "uppercase", fontWeight: 500 }}>累计错题</div>
               <div className="serif" style={{ fontSize: 26, fontWeight: 500, color: "var(--coral)", marginTop: 4 }}>{stats.total}</div>
@@ -120,7 +97,7 @@ function MistakesPage() {
               <Card padding={0}>
                 {items.map((m, i) => (
                   <div key={m.id} style={{
-                    display: "grid", gridTemplateColumns: "1fr 1fr 200px 80px 36px",
+                    display: "grid", gridTemplateColumns: "var(--table-mistakes-cols)",
                     alignItems: "center", gap: 14, padding: "12px 18px",
                     borderTop: i === 0 ? "none" : "1px solid var(--border-soft)",
                   }}>
@@ -128,10 +105,6 @@ function MistakesPage() {
                     <div className="serif" style={{ fontSize: 14, color: "var(--ink)" }}>{m.toText}</div>
                     <div style={{ fontSize: 11.5, color: "var(--ink-4)" }}>{m.source}</div>
                     <div style={{ fontSize: 11.5, color: "var(--ink-4)" }}>{m.createdAt?.slice(0, 10)}</div>
-                    <button className="btn ghost sm" onClick={(e) => handleToggleFav(m.id, e)}
-                      style={{ padding: "2px 4px", justifyContent: "center" }}>
-                      <Icon name="heart" size={16} fill={favSet.has(m.id) ? "var(--coral)" : "none"} />
-                    </button>
                   </div>
                 ))}
               </Card>

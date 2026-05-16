@@ -4,9 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumen — AI 英语学习</title>
+  <!-- Theme init: must run BEFORE tokens.css to prevent FART (flash of wrong theme) -->
+  <script>
+    (function() {
+      var theme = localStorage.getItem('lumen_theme');
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      // If 'system' or not set, leave attribute empty → CSS media query decides
+    })();
+  </script>
   <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="responsive.css" />
   <style>
-    html, body, #root { margin: 0; padding: 0; height: 100%; background: #f0eee9; }
+    html, body, #root { margin: 0; padding: 0; height: 100%; }
+    html { background: #F5F2E9; }
+    html[data-theme="dark"] { background: #1A1A1C; }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) { background: #1A1A1C; }
+    }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
   </style>
 </head>
@@ -37,7 +55,6 @@
   <script type="text/babel" src="app/pages/MistakesPage.jsx"></script>
   <script type="text/babel" src="app/pages/StatsPage.jsx"></script>
   <script type="text/babel" src="app/pages/SettingsPage.jsx"></script>
-  <script type="text/babel" src="app/pages/OnboardingModal.jsx"></script>
 
   <!-- App entry -->
   <script type="text/babel" src="app/app.jsx"></script>

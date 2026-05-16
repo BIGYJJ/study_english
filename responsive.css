@@ -1,0 +1,21 @@
+/* === Lumen responsive overrides (max-width: 768px) === */
+
+@media (max-width: 768px) {
+  /* --- Typography scale-down --- */
+  .lumen .serif[style*="font-size:48"] { font-size: 32px !important; }
+  .lumen .serif[style*="font-size:44"] { font-size: 28px !important; }
+  .lumen .serif[style*="font-size:40"] { font-size: 26px !important; }
+  .lumen .serif[style*="font-size:36"] { font-size: 24px !important; }
+  .lumen .serif[style*="font-size:32"] { font-size: 22px !important; }
+  .lumen .serif[style*="font-size:28"] { font-size: 20px !important; }
+
+  /* --- Max-width containers expand to edge --- */
+  .lumen main > div > div[style*="max-width:"] {
+    max-width: 100% !important;
+  }
+
+  /* --- Sidebar fallback (JS should handle this, but guard against edge cases) --- */
+  .lumen > aside:first-child {
+    display: none !important;
+  }
+}

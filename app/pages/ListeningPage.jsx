@@ -188,7 +188,7 @@ function ListeningPage() {
     if (loading) {
       return (
         <AppShell active="listening" user={user} topbar={<TopBar title="听力" />}>
-          <div style={{ padding: 36, maxWidth: 640, margin: "0 auto" }}>
+          <div style={{ padding: `0 var(--page-px)`, maxWidth: 640, margin: "0 auto" }}>
             <Skeleton height={20} width="60%" />
             <div style={{ height: 12 }} />
             <Skeleton height={60} />
@@ -211,7 +211,7 @@ function ListeningPage() {
 
     return (
       <AppShell active="listening" user={user} topbar={<TopBar title="听力" />}>
-        <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 36px 60px" }}>
+        <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           {episodes.length === 0 ? (
             <EmptyState
               icon="ear"
@@ -310,7 +310,7 @@ function ListeningPage() {
           />
         }
       >
-        <div style={{ maxWidth: 700, margin: "0 auto", padding: "24px 36px 60px" }}>
+        <div style={{ maxWidth: 700, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontSize: 12, color: "var(--ink-4)", letterSpacing: 1, fontWeight: 500, marginBottom: 8 }}>
               第 {dictSentence.index + 1}/{sentences.length} 句
@@ -511,7 +511,7 @@ function ListeningPage() {
           user={user}
           topbar={<TopBar breadcrumbs={["听力", "..."]} />}
         >
-          <div style={{ padding: 36, maxWidth: 640, margin: "0 auto" }}>
+          <div style={{ padding: `0 var(--page-px)`, maxWidth: 640, margin: "0 auto" }}>
             <Skeleton height={24} width="70%" />
             <div style={{ height: 16 }} />
             <Skeleton height={14} />
@@ -553,7 +553,7 @@ function ListeningPage() {
           />
         }
       >
-        <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 36px 60px" }}>
+        <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           <div style={{ marginBottom: 24 }}>
             <h1 className="serif" style={{ fontSize: 28, fontWeight: 500, marginBottom: 8 }}>
               {episode.title}

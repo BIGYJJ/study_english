@@ -23,7 +23,7 @@ function WritingPage() {
 
   return (
     <AppShell active="writing" user={user} topbar={<TopBar title="写作" />}>
-      <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 36px 60px" }}>
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         <h1 className="serif" style={{ fontSize: 28, fontWeight: 500, letterSpacing: -0.4, margin: "0 0 20px" }}>写作练习</h1>
 
         <div style={{ marginBottom: 16 }}>
@@ -60,7 +60,7 @@ function WritingPage() {
               <span style={{ fontSize: 13, color: "var(--ink-3)" }}>分 (雅思评分)</span>
             </div>
             {feedback.scores && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 16 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "var(--grid-cols-4)", gap: 10, marginBottom: 16 }}>
                 {Object.entries(feedback.scores).map(([k, v]) => (
                   <div key={k}>
                     <div style={{ fontSize: 10, color: "var(--ink-4)", letterSpacing: 1, textTransform: "uppercase" }}>{k}</div>

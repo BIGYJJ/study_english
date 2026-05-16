@@ -122,7 +122,7 @@ export const listeningEpisodes = sqliteTable("listening_episodes", {
 export const favorites = sqliteTable("favorites", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  itemType: text("item_type").notNull(), // "word" | "article" | "mistake"
+  itemType: text("item_type").notNull(),
   itemId: integer("item_id").notNull(),
   createdAt: text("created_at").default("(datetime('now'))"),
 });

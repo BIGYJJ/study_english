@@ -110,22 +110,5 @@ window.api = {
   updatePreferences: (data) => request("PUT", "/settings/preferences", data),
   exportData: () => request("GET", "/settings/export"),
   deleteAccount: () => request("POST", "/settings/delete-account"),
-  exportAnki: async () => {
-    const token = getToken();
-    const res = await fetch("/api/settings/export-anki", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error("导出失败");
-    return res.blob();
-  },
-  exportAnkiApkg: async () => {
-    const token = getToken();
-    const res = await fetch("/api/settings/export-anki-apkg", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error("导出 .apkg 失败");
-    return res.blob();
-  },
+  exportAnki: () => request("POST", "/settings/export-anki"),
 };

@@ -23,7 +23,7 @@ function StatsPage() {
   }, []);
 
   if (loading) return <AppShell active="stats" user={user} topbar={<TopBar title="分析" />}>
-    <div style={{ padding: 36 }}><SkeletonLines /></div>
+    <div style={{ padding: `0 var(--page-px)` }}><SkeletonLines /></div>
   </AppShell>;
 
   if (error) return <AppShell active="stats" user={user} topbar={<TopBar title="分析" />}>
@@ -41,7 +41,7 @@ function StatsPage() {
 
   return (
     <AppShell active="stats" user={user} streak={streak} topbar={<TopBar title="分析" />}>
-      <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 36px 60px" }}>
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         <h1 className="serif" style={{ fontSize: 28, fontWeight: 500, letterSpacing: -0.4, margin: "0 0 6px" }}>
           学习概览
         </h1>
@@ -50,7 +50,7 @@ function StatsPage() {
         </p>
 
         {/* KPIs */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "var(--grid-cols-4)", gap: 12, marginBottom: 24 }}>
           <KpiCard label="词库总量" value={totalWords} tone="coral" />
           <KpiCard label="已掌握" value={mastered || 0} tone="sage" />
           <KpiCard label="待复习" value={dueToday} tone="amber" />
@@ -61,7 +61,7 @@ function StatsPage() {
         {radar && (
           <Card style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 12, color: "var(--ink-4)", letterSpacing: 1, textTransform: "uppercase", fontWeight: 500, marginBottom: 14 }}>能力雷达</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8, textAlign: "center" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "var(--grid-cols-6)", gap: 8, textAlign: "center" }}>
               {[
                 { k: "listening", l: "听力" },
                 { k: "speaking", l: "口语" },
