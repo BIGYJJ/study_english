@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { db, schema } from "../db/index.js";
+import { validate } from "../middleware/validation.js";
+import { createArticleSchema } from "../lib/validation.js";
 import { eq, desc, sql } from "drizzle-orm";
 
 const router = Router();
@@ -58,12 +60,9 @@ router.get("/:id", (req, res) => {
 });
 
 // POST /api/articles — create article
-router.post("/", (req, res) => {
+router.post("/", validate(createArticleSchema), (req, res) => {
   try {
-    const { title, source = "", content, level = "B1" } = req.body;
-    if (!title || !content) {
-      return res.status(400).json({ error: "请填写标题和内容" });
-    }
+    const { title, source, content, level } = req.body;
 
     const wordCount = content.split(/\s+/).length;
 

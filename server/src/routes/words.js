@@ -2,6 +2,8 @@ import { Router } from "express";
 import { db, schema } from "../db/index.js";
 import { sm2, nextReviewDate } from "../lib/srs.js";
 import { explainWord, generateExamples, isAIConfigured } from "../lib/ai.js";
+import { validate } from "../middleware/validation.js";
+import { addWordSchema, reviewWordSchema } from "../lib/validation.js";
 import { eq, and, lte, desc, like, sql, inArray } from "drizzle-orm";
 
 const router = Router();
@@ -118,12 +120,9 @@ router.get("/review/due", (req, res) => {
 });
 
 // POST /api/words/review — submit review result
-router.post("/review", (req, res) => {
+router.post("/review", validate(reviewWordSchema), (req, res) => {
   try {
     const { userWordId, quality } = req.body;
-    if (quality === undefined || quality < 0 || quality > 3) {
-      return res.status(400).json({ error: "请提供有效的评分 (0-3)" });
-    }
 
     const card = db
       .select()
@@ -200,18 +199,15 @@ router.get("/:id", (req, res) => {
 });
 
 // POST /api/words — add a new word (with AI enrichment)
-router.post("/", async (req, res) => {
+router.post("/", validate(addWordSchema), async (req, res) => {
   try {
-    const { word, autoEnrich = true } = req.body;
-    if (!word) return res.status(400).json({ error: "请输入单词" });
+    const { word, autoEnrich } = req.body;
 
-    const trimmed = word.trim().toLowerCase();
-
-    // Check existing
+    // Check existing (word already word & lowercased by zod transform)
     const existing = db
       .select()
       .from(schema.words)
-      .where(eq(schema.words.word, trimmed))
+      .where(eq(schema.words.word, word))
       .get();
 
     let wordId;
@@ -223,8 +219,8 @@ router.post("/", async (req, res) => {
 
       if (autoEnrich && isAIConfigured()) {
         try {
-          enriched = await explainWord(trimmed);
-          examples = await generateExamples(trimmed);
+          enriched = await explainWord(word);
+          examples = await generateExamples(word);
         } catch (aiErr) {
           console.warn("AI enrich failed, using placeholder:", aiErr.message);
         }
@@ -233,9 +229,9 @@ router.post("/", async (req, res) => {
       const result = db
         .insert(schema.words)
         .values({
-          word: trimmed,
+          word: word,
           pos: enriched.pos || "",
-          definition: enriched.definition_cn || enriched.definition || trimmed,
+          definition: enriched.definition_cn || enriched.definition || word,
           phonetic: enriched.phonetic || "",
         })
         .run();

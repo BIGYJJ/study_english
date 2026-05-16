@@ -2,17 +2,16 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { db, schema } from "../db/index.js";
 import { generateToken } from "../middleware/auth.js";
+import { validate } from "../middleware/validation.js";
+import { registerSchema, loginSchema } from "../lib/validation.js";
 import { eq } from "drizzle-orm";
 
 const router = Router();
 
 // POST /api/auth/register
-router.post("/register", async (req, res) => {
+router.post("/register", validate(registerSchema), async (req, res) => {
   try {
     const { name, email, password } = req.body;
-    if (!name || !email || !password) {
-      return res.status(400).json({ error: "请填写昵称、邮箱和密码" });
-    }
 
     const existing = db
       .select()
@@ -41,12 +40,9 @@ router.post("/register", async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post("/login", async (req, res) => {
+router.post("/login", validate(loginSchema), async (req, res) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ error: "请输入邮箱和密码" });
-    }
 
     const user = db
       .select()

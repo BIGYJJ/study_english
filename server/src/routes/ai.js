@@ -1,17 +1,18 @@
 import { Router } from "express";
 import { explainWord, generateExamples, generateReadingQuestion, reviewWriting, isAIConfigured } from "../lib/ai.js";
+import { validate } from "../middleware/validation.js";
+import { aiExplainSchema, aiExamplesSchema, aiReadingQuestionSchema, aiReviewWritingSchema } from "../lib/validation.js";
 
 const router = Router();
 
 // POST /api/ai/explain — explain a word + generate mnemonic
-router.post("/explain", async (req, res) => {
+router.post("/explain", validate(aiExplainSchema), async (req, res) => {
   if (!isAIConfigured()) {
     return res.status(503).json({ error: "AI 未配置，请在设置中配置 API Key" });
   }
 
   try {
     const { word } = req.body;
-    if (!word) return res.status(400).json({ error: "请输入单词" });
 
     const result = await explainWord(word);
     res.json(result);
@@ -22,14 +23,13 @@ router.post("/explain", async (req, res) => {
 });
 
 // POST /api/ai/examples — generate example sentences
-router.post("/examples", async (req, res) => {
+router.post("/examples", validate(aiExamplesSchema), async (req, res) => {
   if (!isAIConfigured()) {
     return res.status(503).json({ error: "AI 未配置" });
   }
 
   try {
-    const { word, count = 2 } = req.body;
-    if (!word) return res.status(400).json({ error: "请输入单词" });
+    const { word, count } = req.body;
 
     const examples = await generateExamples(word, count);
     res.json({ examples });
@@ -40,14 +40,13 @@ router.post("/examples", async (req, res) => {
 });
 
 // POST /api/ai/reading-question — generate reading comprehension question
-router.post("/reading-question", async (req, res) => {
+router.post("/reading-question", validate(aiReadingQuestionSchema), async (req, res) => {
   if (!isAIConfigured()) {
     return res.status(503).json({ error: "AI 未配置" });
   }
 
   try {
     const { paragraph } = req.body;
-    if (!paragraph) return res.status(400).json({ error: "请提供段落内容" });
 
     const question = await generateReadingQuestion(paragraph);
     res.json(question);
@@ -58,14 +57,13 @@ router.post("/reading-question", async (req, res) => {
 });
 
 // POST /api/ai/review-writing — review an essay
-router.post("/review-writing", async (req, res) => {
+router.post("/review-writing", validate(aiReviewWritingSchema), async (req, res) => {
   if (!isAIConfigured()) {
     return res.status(503).json({ error: "AI 未配置" });
   }
 
   try {
-    const { essay, topic = "" } = req.body;
-    if (!essay) return res.status(400).json({ error: "请提供作文内容" });
+    const { essay, topic } = req.body;
 
     const feedback = await reviewWriting(essay, topic);
     res.json(feedback);

@@ -127,14 +127,17 @@ describe("Words route handlers", () => {
 
     expect(handler).toBeTruthy();
 
+    // quality=5 is caught by zod validation (stack[0])
     const req = { body: { userWordId: 1, quality: 5 }, userId: 1 };
     const res = {
       json: vi.fn(),
       status: vi.fn().mockReturnThis(),
     };
+    const next = vi.fn();
 
-    await handler.route.stack[0].handle(req, res);
+    await handler.route.stack[0].handle(req, res, next);
     expect(res.status).toHaveBeenCalledWith(400);
+    expect(next).not.toHaveBeenCalled();
   });
 
   it("POST /api/words/review returns 404 for non-existent card", async () => {
@@ -144,13 +147,23 @@ describe("Words route handlers", () => {
       (s) => s.route && s.route.path === "/review" && s.route.methods.post
     );
 
+    // quality=2 is valid, will pass validation and reach handler (stack[1])
     const req = { body: { userWordId: 999, quality: 2 }, userId: 1 };
     const res = {
       json: vi.fn(),
       status: vi.fn().mockReturnThis(),
     };
+    const next = vi.fn();
 
-    await handler.route.stack[0].handle(req, res);
+    await handler.route.stack[0].handle(req, res, next);
+    // Validation passed, should have called next
+    expect(next).toHaveBeenCalled();
+    // And body should be parsed by zod
+    expect(req.body.userWordId).toBe(999);
+    expect(req.body.quality).toBe(2);
+
+    // Now call the actual handler (stack[1])
+    await handler.route.stack[1].handle(req, res);
     expect(res.status).toHaveBeenCalledWith(404);
   });
 
@@ -166,13 +179,17 @@ describe("Words route handlers", () => {
       json: vi.fn(),
       status: vi.fn().mockReturnThis(),
     };
+    const next = vi.fn();
 
-    await handler.route.stack[0].handle(req, res);
+    await handler.route.stack[0].handle(req, res, next);
+    expect(next).toHaveBeenCalled();
+
+    await handler.route.stack[1].handle(req, res);
     expect(res.json).toHaveBeenCalled();
 
     const callArg = res.json.mock.calls[0][0];
     expect(callArg.success).toBe(true);
-    expect(callArg.intervalDays).toBe(1); // First review with fixed SM-2
+    expect(callArg.intervalDays).toBe(1);
   });
 
   it("GET /api/words/:id returns word detail with examples", async () => {

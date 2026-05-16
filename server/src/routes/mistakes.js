@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { db, schema } from "../db/index.js";
+import { validate } from "../middleware/validation.js";
+import { addMistakeSchema } from "../lib/validation.js";
 import { eq, and, desc, sql } from "drizzle-orm";
 
 const router = Router();
@@ -68,12 +70,9 @@ router.get("/", (req, res) => {
 });
 
 // POST /api/mistakes — add a mistake
-router.post("/", (req, res) => {
+router.post("/", validate(addMistakeSchema), (req, res) => {
   try {
-    const { category, fromText, toText, source = "" } = req.body;
-    if (!category || !fromText || !toText) {
-      return res.status(400).json({ error: "请填写错误类型、原文和订正" });
-    }
+    const { category, fromText, toText, source } = req.body;
 
     const result = db
       .insert(schema.mistakes)
