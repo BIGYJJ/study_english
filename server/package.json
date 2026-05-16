@@ -1,0 +1,29 @@
+{
+  "name": "lumen-server",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "db:push": "drizzle-kit push",
+    "db:seed": "node src/db/seed.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.38.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "openai": "^4.77.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-istanbul": "^4.1.6",
+    "@vitest/coverage-v8": "^4.1.6",
+    "drizzle-kit": "^0.30.4",
+    "vitest": "^4.1.6"
+  }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen — AI 英语学习</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    html, body, #root { margin: 0; padding: 0; height: 100%; background: #f0eee9; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+
+  <!-- Design system components -->
+  <script type="text/babel" src="UI.jsx"></script>
+
+  <!-- App infrastructure -->
+  <script type="text/babel" src="app/api.js"></script>
+  <script type="text/babel" src="app/auth.jsx"></script>
+  <script type="text/babel" src="app/router.js"></script>
+
+  <!-- Pages -->
+  <script type="text/babel" src="app/pages/LoginPage.jsx"></script>
+  <script type="text/babel" src="app/pages/DashboardPage.jsx"></script>
+  <script type="text/babel" src="app/pages/VocabPage.jsx"></script>
+  <script type="text/babel" src="app/pages/VocabReviewPage.jsx"></script>
+  <script type="text/babel" src="app/pages/ReadingPage.jsx"></script>
+  <script type="text/babel" src="app/pages/ListeningPage.jsx"></script>
+  <script type="text/babel" src="app/pages/SpeakingPage.jsx"></script>
+  <script type="text/babel" src="app/pages/WritingPage.jsx"></script>
+  <script type="text/babel" src="app/pages/MistakesPage.jsx"></script>
+  <script type="text/babel" src="app/pages/StatsPage.jsx"></script>
+  <script type="text/babel" src="app/pages/SettingsPage.jsx"></script>
+
+  <!-- App entry -->
+  <script type="text/babel" src="app/app.jsx"></script>
+
+  <script type="text/babel" data-presets="env,react">
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

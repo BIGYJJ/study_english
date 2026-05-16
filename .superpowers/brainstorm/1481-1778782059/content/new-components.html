@@ -1,0 +1,98 @@
+<h2>新增组件 — Toast / Modal / Skeleton / EmptyState</h2>
+<p class="subtitle">当前 UI.jsx 缺少这些基础组件，需要补充以覆盖加载、错误、空状态场景</p>
+
+<!-- Toast -->
+<div class="section">
+  <h3>1. Toast 通知</h3>
+  <p class="subtitle">操作反馈：成功、错误、信息提示，右上角弹出，3 秒自动消失</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid #E5E0D0;border-radius:12px;box-shadow:0 10px 30px -10px rgba(40,30,15,.15);font-size:13px;min-width:280px;">
+      <span style="color:#6F7A4E;font-weight:600;">✓</span> 已保存 · 词卡已加入复习队列
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid #E5E0D0;border-radius:12px;box-shadow:0 10px 30px -10px rgba(40,30,15,.15);font-size:13px;min-width:280px;">
+      <span style="color:#B85850;font-weight:600;">✗</span> AI 请求失败 · <a style="color:#C96442;cursor:pointer;">重试</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid #E5E0D0;border-radius:12px;box-shadow:0 10px 30px -10px rgba(40,30,15,.15);font-size:13px;min-width:280px;">
+      <span style="color:#4A7A8C;font-weight:600;">ⓘ</span> 导出完成 · Anki 牌组已下载
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="section">
+  <h3>2. Modal 弹窗</h3>
+  <p class="subtitle">确认操作、导出配置、详情查看——居中覆盖层</p>
+  <div style="background:rgba(40,30,15,.3);border-radius:16px;padding:40px;display:flex;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:16px;padding:24px;max-width:400px;box-shadow:0 24px 60px -20px rgba(40,30,15,.25);">
+      <div style="font-size:17px;font-weight:500;margin-bottom:8px;">导出到 Anki</div>
+      <p style="font-size:13px;color:#6B6760;margin:0 0 16px;line-height:1.5;">将 <strong>23 张到期卡片</strong> 导出为标准 Anki 牌组。包含释义、例句和 AI 口诀。</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#3D3A33;">
+          <input type="checkbox" checked style="accent-color:#C96442;"> 包含 AI 口诀
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#3D3A33;">
+          <input type="checkbox" checked style="accent-color:#C96442;"> 包含音标
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button style="padding:8px 14px;border-radius:10px;border:1px solid #E5E0D0;background:transparent;font-size:13px;cursor:pointer;">取消</button>
+        <button style="padding:8px 14px;border-radius:10px;background:#C96442;color:#fff;border:none;font-size:13px;cursor:pointer;">导出 .apkg</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Skeleton -->
+<div class="section">
+  <h3>3. Skeleton 骨架屏</h3>
+  <p class="subtitle">数据加载时的占位动画，替代空白页面</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div style="padding:18px;background:#fff;border:1px solid #E5E0D0;border-radius:14px;">
+      <div style="height:14px;width:40%;background:#EFEBDE;border-radius:4px;margin-bottom:12px;animation:pulse 1.5s infinite;"></div>
+      <div style="height:32px;width:60%;background:#F5F2E9;border-radius:6px;margin-bottom:8px;animation:pulse 1.5s infinite;"></div>
+      <div style="height:13px;width:80%;background:#EFEBDE;border-radius:4px;margin-bottom:6px;animation:pulse 1.5s infinite;"></div>
+      <div style="height:13px;width:50%;background:#EFEBDE;border-radius:4px;animation:pulse 1.5s infinite;"></div>
+    </div>
+    <div style="padding:18px;background:#fff;border:1px solid #E5E0D0;border-radius:14px;">
+      <div style="height:14px;width:30%;background:#EFEBDE;border-radius:4px;margin-bottom:12px;animation:pulse 1.5s infinite;"></div>
+      <div style="height:60px;background:#F5F2E9;border-radius:8px;animation:pulse 1.5s infinite;"></div>
+    </div>
+  </div>
+  <style>@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }</style>
+</div>
+
+<!-- Empty states -->
+<div class="section">
+  <h3>4. EmptyState 空状态</h3>
+  <p class="subtitle">新用户 / 无数据时的引导，避免空白页面</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div style="padding:32px 24px;background:#fff;border:1px solid #E5E0D0;border-radius:14px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:12px;">📚</div>
+      <div style="font-size:16px;font-weight:500;margin-bottom:6px;">还没有词书</div>
+      <p style="font-size:13px;color:#6B6760;margin:0 0 16px;line-height:1.5;">导入一个现成的词库，或者让 AI 从你感兴趣的文章中提取生词。</p>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button style="padding:8px 14px;border-radius:10px;background:#C96442;color:#fff;border:none;font-size:13px;cursor:pointer;">导入词库</button>
+        <button style="padding:8px 14px;border-radius:10px;border:1px solid #E5E0D0;background:transparent;font-size:13px;cursor:pointer;">AI 生成</button>
+      </div>
+    </div>
+    <div style="padding:32px 24px;background:#fff;border:1px solid #E5E0D0;border-radius:14px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:12px;">✅</div>
+      <div style="font-size:16px;font-weight:500;margin-bottom:6px;">错题本为空</div>
+      <p style="font-size:13px;color:#6B6760;margin:0 0 16px;line-height:1.5;">太棒了！你最近没有犯新错误。错误会自动从写作和听写中收集。</p>
+      <button style="padding:8px 14px;border-radius:10px;border:1px solid #E5E0D0;background:transparent;font-size:13px;cursor:pointer;">查看历史记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- Error state -->
+<div class="section">
+  <h3>5. ErrorState 错误状态 + 重试</h3>
+  <p class="subtitle">AI 调用失败或网络异常时的降级展示</p>
+  <div style="padding:28px 24px;background:#fff;border:1px solid #F1D6D2;border-radius:14px;text-align:center;border-left:3px solid #B85850;">
+    <div style="font-size:24px;margin-bottom:8px;">⚠️</div>
+    <div style="font-size:15px;font-weight:500;color:#B85850;margin-bottom:6px;">AI 暂时不可用</div>
+    <p style="font-size:13px;color:#6B6760;margin:0 0 14px;">请求超时，请检查网络或 API 配置。</p>
+    <button style="padding:8px 14px;border-radius:10px;background:#B85850;color:#fff;border:none;font-size:13px;cursor:pointer;">重试</button>
+    <span style="font-size:12px;color:#9A958A;margin-left:12px;">或去 <a style="color:#C96442;">设置 → AI 与模型</a> 检查</span>
+  </div>
+</div>

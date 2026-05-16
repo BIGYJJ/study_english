@@ -1,0 +1,107 @@
+/* === Lumen design tokens — Claude warm-paper aesthetic === */
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Surfaces */
+  --paper:        #FAF9F5;
+  --paper-2:      #F5F2E9;
+  --paper-3:      #EFEBDE;
+  --surface:      #FFFFFF;
+  --ink:          #1B1A17;
+  --ink-2:        #3D3A33;
+  --ink-3:        #6B6760;
+  --ink-4:        #9A958A;
+  --ink-5:        #C4BFB1;
+  --border:       #E5E0D0;
+  --border-soft:  #EFEADB;
+  --border-strong:#C9C2AE;
+
+  /* Brand */
+  --coral:        #C96442;
+  --coral-hover:  #B5573A;
+  --coral-soft:   #F1D9CC;
+  --coral-tint:   #F8E9DF;
+
+  /* Semantic */
+  --sage:         #6F7A4E;
+  --sage-soft:    #DCE0CA;
+  --amber:        #C8924B;
+  --amber-soft:   #F1E1C2;
+  --rose:         #B85850;
+  --rose-soft:    #F1D6D2;
+  --sky:          #4A7A8C;
+  --sky-soft:     #D6E3E8;
+
+  /* Type */
+  --font-display: 'Source Serif 4', 'Songti SC', 'STSong', Georgia, serif;
+  --font-sans:    'Geist', 'PingFang SC', 'Hiragino Sans GB', -apple-system, system-ui, sans-serif;
+  --font-mono:    'Geist Mono', 'SF Mono', ui-monospace, monospace;
+
+  /* Motion (Apple-ish springs) */
+  --ease-spring:  cubic-bezier(.32,.72,0,1);
+  --ease-out:     cubic-bezier(.2,.8,.2,1);
+  --ease-soft:    cubic-bezier(.4,0,.2,1);
+
+  /* Radii */
+  --r-sm: 6px;
+  --r:    10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+
+  /* Shadows — soft, paper-like */
+  --shadow-sm:  0 1px 2px rgba(40,30,15,.04), 0 0 0 1px rgba(40,30,15,.04);
+  --shadow:     0 2px 6px rgba(40,30,15,.05), 0 0 0 1px rgba(40,30,15,.05);
+  --shadow-md:  0 10px 30px -10px rgba(40,30,15,.18), 0 0 0 1px rgba(40,30,15,.05);
+  --shadow-lg:  0 24px 60px -20px rgba(40,30,15,.25), 0 0 0 1px rgba(40,30,15,.06);
+  --inset:      inset 0 0 0 1px rgba(40,30,15,.06);
+}
+
+/* Reset within Lumen artboards (scoped via .lumen) */
+.lumen, .lumen *, .lumen *::before, .lumen *::after {
+  box-sizing: border-box;
+}
+.lumen {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-feature-settings: 'ss01','cv11';
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+.lumen .serif { font-family: var(--font-display); font-feature-settings: 'liga','dlig'; letter-spacing: -0.01em; }
+.lumen .mono  { font-family: var(--font-mono); }
+
+.lumen button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.lumen input, .lumen textarea { font: inherit; color: inherit; background: transparent; border: 0; outline: 0; }
+.lumen ::selection { background: var(--coral-tint); }
+
+/* Pill / button base */
+.lumen .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 14px; border-radius: 10px;
+  font-weight: 500; font-size: 13.5px;
+  transition: transform .15s var(--ease-spring), background .15s, box-shadow .15s, color .15s;
+  user-select: none;
+}
+.lumen .btn:active { transform: scale(.97); }
+.lumen .btn.primary { background: var(--coral); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 1px 2px rgba(120,40,10,.15); }
+.lumen .btn.primary:hover { background: var(--coral-hover); }
+.lumen .btn.ghost { background: transparent; color: var(--ink-2); }
+.lumen .btn.ghost:hover { background: rgba(40,30,15,.05); }
+.lumen .btn.soft { background: var(--paper-2); color: var(--ink-2); }
+.lumen .btn.soft:hover { background: var(--paper-3); }
+.lumen .btn.outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--border); }
+.lumen .btn.outline:hover { background: var(--paper-2); }
+.lumen .btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+.lumen .btn.lg { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 12px; }
+
+/* Subtle scrollbars hidden inside artboards */
+.lumen *::-webkit-scrollbar { width: 6px; height: 6px; }
+.lumen *::-webkit-scrollbar-thumb { background: rgba(40,30,15,.12); border-radius: 4px; }
+.lumen *::-webkit-scrollbar-track { background: transparent; }

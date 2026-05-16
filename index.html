@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen — AI 英语学习 · Design Canvas</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    html, body, #root { margin: 0; padding: 0; height: 100%; background: #f0eee9; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="UI.jsx"></script>
+  <script type="text/babel" src="screens/Login.jsx"></script>
+  <script type="text/babel" src="screens/Dashboard.jsx"></script>
+  <script type="text/babel" src="screens/Vocab.jsx"></script>
+  <script type="text/babel" src="screens/Reading.jsx"></script>
+  <script type="text/babel" src="screens/Listening.jsx"></script>
+  <script type="text/babel" src="screens/Speaking.jsx"></script>
+  <script type="text/babel" src="screens/Writing.jsx"></script>
+  <script type="text/babel" src="screens/Mistakes.jsx"></script>
+  <script type="text/babel" src="screens/Stats.jsx"></script>
+  <script type="text/babel" src="screens/Settings.jsx"></script>
+  <script type="text/babel" src="screens/Variants.jsx"></script>
+  <script type="text/babel" src="screens/Animations.jsx"></script>
+  <script type="text/babel" src="screens/States.jsx"></script>
+  <script type="text/babel" src="screens/EmptyStates.jsx"></script>
+
+  <script type="text/babel" data-presets="env,react">
+    const { useState } = React;
+
+    function App() {
+      return (
+        <DesignCanvas>
+          <DCSection id="intro" title="Lumen · AI 英语学习" subtitle="Claude 编辑风 × Apple 交互 — 完整前端原型">
+            <DCArtboard id="login" label="01 · 登录" width={1280} height={820}>
+              <Login />
+            </DCArtboard>
+            <DCArtboard id="dashboard" label="02 · 今日仪表盘" width={1280} height={900}>
+              <Dashboard />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="vocab" title="词汇 · Vocabulary" subtitle="间隔重复 + AI 释义、口诀、例句">
+            <DCArtboard id="vocab-home" label="03 · 词书与词条" width={1280} height={1040}>
+              <Vocab />
+            </DCArtboard>
+            <DCArtboard id="vocab-review" label="04 · SRS 复习卡片" width={1280} height={820}>
+              <VocabReview />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="reading" title="阅读 · Reading" subtitle="文库 + 沉浸式阅读器，点词查询 + AI 助手">
+            <DCArtboard id="reading-home" label="05 · 阅读文库" width={1280} height={1020}>
+              <Reading />
+            </DCArtboard>
+            <DCArtboard id="reading-article" label="06 · 沉浸阅读 + 查词浮窗" width={1280} height={900}>
+              <ReadingArticle />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="listening" title="听力 · Listening" subtitle="听写 / 跟读 · 波形 + 逐句校对">
+            <DCArtboard id="listening-home" label="07 · 听写工作台" width={1280} height={900}>
+              <Listening />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="speaking" title="口语 · Speaking" subtitle="AI 角色扮演 · 实时转写 · 反馈卡片">
+            <DCArtboard id="speaking-home" label="08 · 角色扮演会话" width={1280} height={900}>
+              <Speaking />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="writing" title="写作 · Writing" subtitle="编辑器 + AI 多维度批改 (语法 / 用词 / 结构)">
+            <DCArtboard id="writing-home" label="09 · 作文 + 批改" width={1280} height={920}>
+              <Writing />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="mistakes" title="错题本 · Mistakes" subtitle="按错点归类 · 一键巩固 · 导出 Anki">
+            <DCArtboard id="mistakes-home" label="10 · 错题本" width={1280} height={1060}>
+              <Mistakes />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="stats" title="学习分析 · Analytics" subtitle="雷达图、热图、词汇分布 + AI 周报">
+            <DCArtboard id="stats-home" label="11 · 学习分析" width={1280} height={1080}>
+              <Stats />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="settings" title="设置 · Settings" subtitle="学习偏好 · AI · 数据 · 外观">
+            <DCArtboard id="settings-home" label="12 · 设置" width={1280} height={900}>
+              <Settings />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="variants" title="探索 · SRS 卡片三种变体" subtitle="同一词卡 · 高密度 / 极简 / AI 教练（冷暗）">
+            <DCArtboard id="variants" label="13 · 词卡变体并排" width={1180} height={680}>
+              <VariantsLab />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="anim" title="动效 · Apple 风弹簧" subtitle="点 ⟳ 重播 · 点词 / 翻牌 / 提交批改">
+            <DCArtboard id="anim" label="14 · 实时弹簧演示" width={1180} height={620}>
+              <Animations />
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="states" title="系统状态 · States" subtitle="Toast · Modal · Skeleton · Empty · Error">
+            <DCArtboard id="states" label="15 · 状态组件" width={1180} height={920}>
+              <States />
+            </DCArtboard>
+            <DCArtboard id="empties" label="16 · 8 个页面的空状态" width={1200} height={1040}>
+              <EmptyStatesGallery />
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
