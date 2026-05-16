@@ -110,10 +110,22 @@ window.api = {
   updatePreferences: (data) => request("PUT", "/settings/preferences", data),
   exportData: () => request("GET", "/settings/export"),
   deleteAccount: () => request("POST", "/settings/delete-account"),
-  exportAnki: () => request("POST", "/settings/export-anki"),
-
-  // Favorites
-  favorites: () => request("GET", "/favorites"),
-  toggleFavorite: (itemType, itemId) => request("POST", "/favorites/toggle", { itemType, itemId }),
-  removeFavorite: (id) => request("DELETE", `/favorites/${id}`),
+  exportAnki: async () => {
+    const token = getToken();
+    const res = await fetch("/api/settings/export-anki", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("导出失败");
+    return res.blob();
+  },
+  exportAnkiApkg: async () => {
+    const token = getToken();
+    const res = await fetch("/api/settings/export-anki-apkg", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("导出 .apkg 失败");
+    return res.blob();
+  },
 };

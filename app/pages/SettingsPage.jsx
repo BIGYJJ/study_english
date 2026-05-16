@@ -125,22 +125,29 @@ function SettingsPage() {
 
   async function handleExportAnki() {
     try {
-      const response = await fetch("/api/settings/export-anki", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("lumen_token")}`,
-        },
-      });
-      if (!response.ok) throw new Error("导出失败");
-      const blob = await response.blob();
+      const blob = await window.api.exportAnki();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "lumen-anki-export.csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("success", "Anki 牌组已导出");
+      showToast("success", "Anki CSV 牌组已导出");
+    } catch (e) {
+      showToast("error", e.message);
+    }
+  }
+
+  async function handleExportAnkiApkg() {
+    try {
+      const blob = await window.api.exportAnkiApkg();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lumen-anki-export.apkg";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("success", "Anki .apkg 牌组已导出");
     } catch (e) {
       showToast("error", e.message);
     }
@@ -445,10 +452,15 @@ function SettingsPage() {
               <Icon name="layers" size={12} /> 导出 JSON
             </button>
           </SettingRow>
-          <SettingRow label="导出 Anki 牌组" description="将词库导出为 Anki 可导入的 CSV 文件">
-            <button className="btn outline sm" onClick={handleExportAnki}>
-              <Icon name="layers" size={12} /> 导出 CSV
-            </button>
+          <SettingRow label="导出 Anki 牌组" description="将词库导出为 Anki 可导入的 CSV 或 .apkg 文件">
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="btn outline sm" onClick={handleExportAnki}>
+                <Icon name="layers" size={12} /> 导出 CSV
+              </button>
+              <button className="btn outline sm" onClick={handleExportAnkiApkg}>
+                <Icon name="layers" size={12} /> 导出 .apkg
+              </button>
+            </div>
           </SettingRow>
           <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
             <SettingRow label="删除账户" description="此操作不可撤销，所有数据将在30天后永久删除">

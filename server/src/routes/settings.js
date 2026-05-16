@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { db, schema } from "../db/index.js";
 import { validate } from "../middleware/validation.js";
 import { generateAnkiCSV } from "../lib/anki-export.js";
+import { generateAnkiAPKG } from "../lib/anki-apkg.js";
 import { eq, and, isNull, inArray } from "drizzle-orm";
 import { z } from "zod";
 
@@ -405,6 +406,61 @@ router.post("/export-anki", async (req, res) => {
   } catch (err) {
     console.error("export anki error:", err);
     res.status(500).json({ error: "导出 Anki 失败" });
+  }
+});
+
+// ── POST /api/settings/export-anki-apkg — Anki .apkg binary export ──
+router.post("/export-anki-apkg", async (req, res) => {
+  try {
+    // Get user words with examples (same as CSV export)
+    const userWordsData = db
+      .select({
+        userWordId: schema.userWords.id,
+        wordId: schema.words.id,
+        word: schema.words.word,
+        pos: schema.words.pos,
+        definition: schema.words.definition,
+        phonetic: schema.words.phonetic,
+        stage: schema.userWords.stage,
+      })
+      .from(schema.userWords)
+      .innerJoin(schema.words, eq(schema.userWords.wordId, schema.words.id))
+      .where(eq(schema.userWords.userId, req.userId))
+      .all();
+
+    // Get examples
+    const wordIds = userWordsData.map((w) => w.wordId);
+    const examples = wordIds.length
+      ? db
+          .select()
+          .from(schema.wordExamples)
+          .where(inArray(schema.wordExamples.wordId, wordIds))
+          .all()
+      : [];
+
+    const examplesByWordId = {};
+    for (const ex of examples) {
+      if (!examplesByWordId[ex.wordId]) examplesByWordId[ex.wordId] = [];
+      examplesByWordId[ex.wordId].push(ex);
+    }
+
+    const wordsWithExamples = userWordsData.map((w) => ({
+      ...w,
+      examples: examplesByWordId[w.wordId] || [],
+    }));
+
+    const apkgBuffer = await generateAnkiAPKG(wordsWithExamples);
+
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader(
+      "Content-Disposition",
+      "attachment; filename=lumen-anki-export.apkg"
+    );
+    res.setHeader("Content-Length", apkgBuffer.length);
+    res.send(apkgBuffer);
+  } catch (err) {
+    console.error("export anki apkg error:", err);
+    res.status(500).json({ error: "导出 Anki .apkg 失败" });
   }
 });
 
