@@ -3,6 +3,14 @@ import { Router } from "express";
 import { db, schema } from "../db/index.js";
 import { sm2, nextReviewDate } from "../lib/srs.js";
 import { explainWord, generateExamples, isAIConfigured } from "../lib/ai.js";
+import { logger } from "../lib/logger.js";
+
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("AI_TIMEOUT")), ms)),
+  ]);
+}
 import { validate } from "../middleware/validation.js";
 import { addWordSchema, reviewWordSchema } from "../lib/validation.js";
 import { eq, and, lte, desc, like, sql, inArray } from "drizzle-orm";
@@ -212,6 +220,7 @@ router.post("/", validate(addWordSchema), async (req, res) => {
       .get();
 
     let wordId;
+    let aiTimedOut = false;
     if (existing) {
       wordId = existing.id;
     } else {
@@ -220,10 +229,11 @@ router.post("/", validate(addWordSchema), async (req, res) => {
 
       if (autoEnrich && isAIConfigured()) {
         try {
-          enriched = await explainWord(word);
-          examples = await generateExamples(word);
+          enriched = await withTimeout(explainWord(word), 30000);
+          examples = await withTimeout(generateExamples(word), 30000);
         } catch (aiErr) {
-          console.warn("AI enrich failed, using placeholder:", aiErr.message);
+          aiTimedOut = aiErr.message === "AI_TIMEOUT";
+          logger.warn({ word, timedOut: aiTimedOut, err: aiErr.message }, "AI enrich skipped");
         }
       }
 
@@ -270,7 +280,9 @@ router.post("/", validate(addWordSchema), async (req, res) => {
       }).run();
     }
 
-    res.json({ wordId, existed: !!existing });
+    const response = { wordId, existed: !!existing };
+    if (aiTimedOut) response.warning = "AI 注解暂未完成，稍后将自动补充";
+    res.json(response);
   } catch (err) {
     console.error("add word error:", err);
     res.status(500).json({ error: "添加单词失败" });

@@ -70,9 +70,11 @@
   </script>
 
   <script>
-    // Service Worker registration with update detection
+    // Service Worker lifecycle management
     (function() {
-      // Escape hatch: ?reset-sw=1 clears all SW state
+      var SW_VERSION = '1.0.2';
+
+      // Escape hatch: ?reset-sw=1 forces full SW cleanup
       if (window.location.search.indexOf('reset-sw=1') !== -1) {
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistrations().then(function(regs) {
@@ -82,12 +84,33 @@
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k); });
         }).then(function() {
+          localStorage.setItem('sw-migrated-' + SW_VERSION, '1');
           window.location.href = window.location.pathname;
         });
         return;
       }
 
       if (!('serviceWorker' in navigator)) return;
+
+      // Soft migration: existing users with old SW get auto-cleanup
+      var migrated = localStorage.getItem('sw-migrated-' + SW_VERSION);
+      if (!migrated && navigator.serviceWorker.controller) {
+        // User has an active SW from a previous version — force migration
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) { r.unregister(); });
+          return caches.keys();
+        }).then(function(keys) {
+          return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+        }).then(function() {
+          localStorage.setItem('sw-migrated-' + SW_VERSION, '1');
+          window.location.reload();
+        });
+        return;
+      }
+      // Mark as migrated even on first visit (no old SW)
+      if (!migrated) {
+        localStorage.setItem('sw-migrated-' + SW_VERSION, '1');
+      }
 
       // Reload page when new SW takes over
       var refreshing = false;

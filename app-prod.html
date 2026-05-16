@@ -37,9 +37,11 @@
   <!-- Production bundle: all app code compiled + minified by esbuild -->
   <script src="/dist/app.bundle.js"></script>
 
-  <!-- Service Worker with update detection -->
+  <!-- Service Worker lifecycle management -->
   <script>
     (function() {
+      var SW_VERSION = '1.0.2';
+
       if (window.location.search.indexOf('reset-sw=1') !== -1) {
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistrations().then(function(regs) {
@@ -49,12 +51,30 @@
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k); });
         }).then(function() {
+          localStorage.setItem('sw-migrated-' + SW_VERSION, '1');
           window.location.href = window.location.pathname;
         });
         return;
       }
 
       if (!('serviceWorker' in navigator)) return;
+
+      var migrated = localStorage.getItem('sw-migrated-' + SW_VERSION);
+      if (!migrated && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) { r.unregister(); });
+          return caches.keys();
+        }).then(function(keys) {
+          return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+        }).then(function() {
+          localStorage.setItem('sw-migrated-' + SW_VERSION, '1');
+          window.location.reload();
+        });
+        return;
+      }
+      if (!migrated) {
+        localStorage.setItem('sw-migrated-' + SW_VERSION, '1');
+      }
 
       var refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', function() {

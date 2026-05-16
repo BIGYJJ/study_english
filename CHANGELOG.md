@@ -2,12 +2,18 @@
 
 All notable changes to Lumen are documented in this file.
 
+## [1.0.2] — 2026-05-17
+
+### Fixed
+- **Bug 2 (complete)**: SW cache deadlock caused black screen on refresh for users with pre-existing SW. v1.0.1 fixes were insufficient — E2E didn't simulate old SW precondition. Added: auto-migration path (`sw-migrated-v1.0.2` localStorage flag), automatic old SW unregister on version mismatch, `page.reload()`-based E2E regression test (E7).
+- **Bug 3 (complete)**: `npm run dev` add-word failed intermittently. Root causes: (a) `node --watch` watched SQLite db files causing server restart during AI requests; (b) `aiTimedOut` variable scoped inside if-block causing `ReferenceError` when autoEnrich=false. Fix: `--watch-path=src` restricts watch to source only; `aiTimedOut` moved to outer scope; AI enrichment wrapped in 30s `withTimeout()`; 2 new regression tests (autoEnrich=false, duplicate word).
+
 ## [1.0.1] — 2026-05-17
 
 ### Fixed
 - **Bug 1**: Register form lacked password rule display. Backend returned `{error, fields}` but frontend discarded per-field errors. Fix: `api.js` preserves `err.fields`; `LoginPage.jsx` shows per-field errors with red border + hint text, password rules displayed proactively in register mode.
-- **Bug 2**: Service Worker cache deadlock caused black screen on refresh. HTML was CacheFirst preventing new version from loading. Fix: HTML → NetworkFirst, static assets → CacheFirst; added `controllerchange` listener for auto-reload on SW update; added `?reset-sw=1` escape hatch for cache clearing.
-- **Bug 3**: Missing `build:verify` script and `controllerchange` SW listener. Added build verification step checking all key exports in production bundle.
+- **Bug 2 (partial — completed in v1.0.2)**: Service Worker cache deadlock initial fix: HTML → NetworkFirst, static assets → CacheFirst; added `controllerchange` listener; added `?reset-sw=1` escape hatch. E2E didn't simulate old-SW scenario so regression was missed.
+- **Bug 3 (partial — completed in v1.0.2)**: Added `build:verify` script. Did not catch `aiTimedOut` scope bug or watch-mode DB file restart.
 
 ## [1.0.0] — 2026-05-17
 

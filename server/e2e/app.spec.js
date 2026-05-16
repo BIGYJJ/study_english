@@ -243,3 +243,30 @@ test("E6: Weak password registration shows field error", async ({ page }) => {
   // Must contain specific password rule hints, not just generic "request failed"
   expect(body).toMatch(/至少.*8.*位|密码必须包含字母|密码必须包含数字|字母.*数字/);
 });
+
+// Bug 2 regression: page must render even with missing SW migration flag
+test("E7: Missing SW migration flag does not block rendering", async ({ page }) => {
+  // First load to set up localStorage state
+  await page.goto("/");
+  // Remove migration flag to simulate stale state
+  await page.evaluate(() => {
+    localStorage.removeItem("sw-migrated-1.0.2");
+  });
+
+  // Force a full page navigation so the SW script re-runs
+  await page.goto("/#/login");
+  // Need a real page reload to trigger the SW script execution
+  await page.reload();
+  await page.waitForSelector('input[type="email"]', { timeout: 15000 });
+
+  // Page must render with visible content — not black screen
+  const body = await page.textContent("body");
+  expect(body.length).toBeGreaterThan(10);
+  expect(body).toMatch(/Lumen|登录|欢迎/);
+
+  // After rendering, migration flag must be set
+  const flagSet = await page.evaluate(() => {
+    return localStorage.getItem("sw-migrated-1.0.2");
+  });
+  expect(flagSet).toBe("1");
+});

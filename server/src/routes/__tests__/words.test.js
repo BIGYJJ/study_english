@@ -233,3 +233,54 @@ describe("Words route handlers", () => {
     expect(res.status).toHaveBeenCalledWith(404);
   });
 });
+
+// Bug 3 regression: word insertion must work without AI enrichment
+describe("Word insertion resilience", () => {
+  it("POST /api/words inserts word with autoEnrich=false (no AI dependency)", async () => {
+    const { default: router } = await import("../../routes/words.js");
+
+    const handler = router.stack.find(
+      (s) => s.route && s.route.path === "/" && s.route.methods.post
+    );
+
+    const req = {
+      body: { word: "resilient", autoEnrich: false },
+      userId: 1,
+    };
+    const res = { json: vi.fn(), status: vi.fn().mockReturnThis() };
+    const next = vi.fn();
+
+    await handler.route.stack[0].handle(req, res, next);
+    expect(next).toHaveBeenCalled();
+    await handler.route.stack[1].handle(req, res);
+    expect(res.json).toHaveBeenCalled();
+    const body = res.json.mock.calls[0][0];
+    expect(body).toHaveProperty("wordId");
+    expect(body.existed).toBe(false);
+    expect(body.error).toBeUndefined();
+  });
+
+  it("POST /api/words can add same word again without crash", async () => {
+    const { default: router } = await import("../../routes/words.js");
+
+    const handler = router.stack.find(
+      (s) => s.route && s.route.path === "/" && s.route.methods.post
+    );
+
+    // First add
+    const req1 = { body: { word: "duplicate", autoEnrich: false }, userId: 1 };
+    const res1 = { json: vi.fn(), status: vi.fn().mockReturnThis() };
+    await handler.route.stack[0].handle(req1, res1, vi.fn());
+    await handler.route.stack[1].handle(req1, res1);
+    expect(res1.json.mock.calls[0][0].existed).toBe(false);
+
+    // Second add of same word
+    const req2 = { body: { word: "duplicate", autoEnrich: false }, userId: 1 };
+    const res2 = { json: vi.fn(), status: vi.fn().mockReturnThis() };
+    await handler.route.stack[0].handle(req2, res2, vi.fn());
+    await handler.route.stack[1].handle(req2, res2);
+    const body = res2.json.mock.calls[0][0];
+    expect(body.existed).toBe(true);
+    expect(body.error).toBeUndefined();
+  });
+});
