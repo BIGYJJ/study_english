@@ -359,7 +359,7 @@ function AppShell({ active, children, topbar, scroll = true, user, streak }) {
         paddingBottom: mobile ? 56 : 0,
       }}>
         {topbar}
-        <div style={{ flex: 1, overflow: scroll ? 'auto' : 'hidden' }}>
+        <div style={{ flex: 1, overflow: scroll ? 'auto' : 'hidden' }} tabIndex="0">
           {children}
         </div>
       </main>

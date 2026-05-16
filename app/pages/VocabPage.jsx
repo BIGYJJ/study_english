@@ -78,7 +78,7 @@ function VocabPage() {
                 height: 32, padding: "0 10px", borderRadius: 8, border: "1px solid var(--border)",
                 background: "var(--surface)", fontSize: 12.5, color: "var(--ink)", outline: "none", width: 120,
               }} />
-            <button className="btn ghost sm" onClick={handleSearch}><Icon name="search" size={14} /></button>
+            <button className="btn ghost sm" onClick={handleSearch} aria-label="搜索"><Icon name="search" size={14} /></button>
           </div>
           <button className="btn primary sm" onClick={() => navigate("/vocab/review")}>
             <Icon name="play" size={11} /> 开始复习 ({dueCount})

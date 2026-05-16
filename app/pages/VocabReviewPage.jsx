@@ -136,7 +136,7 @@ function VocabReviewPage() {
               {!showAnswer ? (
                 <div style={{ marginTop: 40, textAlign: "center" }}>
                   <button className="btn primary lg" onClick={() => setShowAnswer(true)}>
-                    显示释义 <kbd style={{ marginLeft: 8, opacity: .7, fontSize: 11 }}>Space</kbd>
+                    显示释义 <kbd style={{ marginLeft: 8, fontSize: 11, color: "var(--ink-2)", background: "var(--paper-3)", padding: "1px 6px", borderRadius: 4 }}>Space</kbd>
                   </button>
                 </div>
               ) : (

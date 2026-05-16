@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
+    exclude: ["e2e/**", "node_modules/**"],
+    include: ["src/**/*.test.js"],
     coverage: {
       provider: "istanbul",
       include: [

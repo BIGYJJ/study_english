@@ -260,6 +260,7 @@ function SettingsPage() {
               value={profile?.targetLevel || "B2"}
               onChange={(e) => handleSaveProfile({ targetLevel: e.target.value })}
               style={{ width: 100 }}
+              aria-label="目标等级"
             >
               {["A1", "A2", "B1", "B2", "C1", "C2"].map((lvl) => (
                 <option key={lvl} value={lvl}>{lvl}</option>
@@ -273,6 +274,7 @@ function SettingsPage() {
                 min="5"
                 max="120"
                 step="5"
+                aria-label="每日学习目标（分钟）"
                 value={profile?.dailyGoalMinutes || 30}
                 onChange={(e) => {
                   const v = parseInt(e.target.value);
@@ -294,6 +296,7 @@ function SettingsPage() {
                 min="5"
                 max="100"
                 step="5"
+                aria-label="每日新单词数量"
                 value={profile?.dailyNewWords || 20}
                 onChange={(e) => {
                   const v = parseInt(e.target.value);
@@ -380,6 +383,7 @@ function SettingsPage() {
                 min="0.5"
                 max="2"
                 step="0.1"
+                aria-label="默认语速"
                 value={voiceSpeed}
                 onChange={(e) => {
                   const v = parseFloat(e.target.value);
@@ -400,6 +404,7 @@ function SettingsPage() {
               value={voiceAccent}
               onChange={(e) => handleSavePreferences({ voice_accent: e.target.value })}
               style={{ width: 100 }}
+              aria-label="口音偏好"
             >
               <option value="US">美式 (US)</option>
               <option value="UK">英式 (UK)</option>
@@ -416,6 +421,7 @@ function SettingsPage() {
               value={aiProvider}
               onChange={(e) => handleSavePreferences({ ai_provider: e.target.value })}
               style={{ width: 160 }}
+              aria-label="AI 提供商"
             >
               <option value="claude">Claude (Anthropic)</option>
               <option value="openai">OpenAI</option>
