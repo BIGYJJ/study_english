@@ -422,5 +422,52 @@ function ErrorState({ message, onRetry }) {
   );
 }
 
+// ---- ErrorBoundary (class component for React error boundary lifecycle) ----
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, _info) {
+    fetch("/api/log/client-error", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: error.message || "Render error",
+        stack: (error.stack || "").slice(0, 2000),
+        location: window.location.hash || "#/",
+      }),
+    }).catch(() => {});
+  }
+
+  render() {
+    if (this.state.error) {
+      if (this.props.fallback) return this.props.fallback;
+      return React.createElement(
+        "div", { className: "lumen", style: { display: "flex", alignItems: "center", justifyContent: "center", height: "100%" } },
+        React.createElement(
+          "div", { style: { textAlign: "center", padding: 60 } },
+          React.createElement("div", {
+            style: { width: 64, height: 64, borderRadius: "50%", background: "var(--rose-soft)", color: "var(--rose)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" },
+          }, React.createElement(Icon, { name: "zap", size: 28 })),
+          React.createElement("h3", { className: "serif", style: { fontSize: 18, fontWeight: 500 } }, "出了点问题"),
+          React.createElement("p", { style: { color: "var(--ink-3)", fontSize: 13, margin: "8px 0 16px" } },
+            this.state.error?.message || "应用遇到了意外错误"),
+          React.createElement("button", {
+            className: "btn primary sm",
+            onClick: () => { this.setState({ error: null }); window.location.reload(); },
+          }, React.createElement(Icon, { name: "refresh", size: 13 }), " 重新加载")
+        )
+      );
+    }
+    return this.props.children;
+  }
+}
+
 // Export to window so other files can import
-Object.assign(window, { Icon, Pill, Avatar, Bar, Sparkline, Card, Sidebar, AppShell, TopBar, LumenMark, NAV, Toast, Modal, Skeleton, EmptyState, ErrorState });
+Object.assign(window, { Icon, Pill, Avatar, Bar, Sparkline, Card, Sidebar, AppShell, TopBar, LumenMark, NAV, Toast, Modal, Skeleton, EmptyState, ErrorState, ErrorBoundary });

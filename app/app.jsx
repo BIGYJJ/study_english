@@ -16,9 +16,11 @@ function App() {
   ];
 
   return (
-    <AuthProvider>
-      <ProtectedRouter routes={routes} />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <ProtectedRouter routes={routes} />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 
