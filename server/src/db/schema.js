@@ -85,6 +85,26 @@ export const studySessions = sqliteTable("study_sessions", {
   createdAt: text("created_at").default("(datetime('now'))"),
 });
 
+// ── speaking_scenarios ──
+export const speakingScenarios = sqliteTable("speaking_scenarios", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  description: text("description").default(""),
+  contextPrompt: text("context_prompt").notNull(),
+  level: text("level").default("B1"),
+  createdAt: text("created_at").default("(datetime('now'))"),
+});
+
+// ── speaking_sessions ──
+export const speakingSessions = sqliteTable("speaking_sessions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  scenarioId: integer("scenario_id").notNull().references(() => speakingScenarios.id),
+  score: integer("score").default(0),
+  feedback: text("feedback").default(""),
+  createdAt: text("created_at").default("(datetime('now'))"),
+});
+
 // ── settings ──
 export const settings = sqliteTable("settings", {
   id: integer("id").primaryKey({ autoIncrement: true }),

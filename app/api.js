@@ -79,6 +79,13 @@ window.api = {
   radar: () => request("GET", "/stats/radar"),
   heatmap: () => request("GET", "/stats/heatmap"),
 
+  // Speaking
+  speakingScenarios: () => request("GET", "/speaking/scenarios"),
+  speakingScenario: (id) => request("GET", `/speaking/scenarios/${id}`),
+  startSpeakingSession: (scenarioId) => request("POST", "/speaking/sessions", { scenarioId }),
+  sendSpeakingMessage: (sessionId, text) => request("POST", `/speaking/sessions/${sessionId}/message`, { text }),
+  endSpeakingSession: (sessionId) => request("POST", `/speaking/sessions/${sessionId}/end`),
+
   // AI
   explainWord: (word) => request("POST", "/ai/explain", { word }),
   generateExamples: (word, count = 2) => request("POST", "/ai/examples", { word, count }),

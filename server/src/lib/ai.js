@@ -182,3 +182,56 @@ export function isAIConfigured() {
   }
   return !!(config.anthropicApiKey && config.anthropicApiKey !== "your-anthropic-api-key");
 }
+
+/**
+ * Roleplay conversation: AI replies to user in a scenario
+ */
+export async function roleplayReply(scenarioPrompt, userMessage, history) {
+  const historyText = history && history.length > 0
+    ? history.map((h) => `${h.role === "user" ? "User" : "AI"}: ${h.text}`).join("\n")
+    : "";
+
+  const system = `You are an English conversation partner for a Chinese learner.
+
+Scenario context:
+${scenarioPrompt}
+
+Rules:
+1. Stay in character and keep the conversation going naturally.
+2. Reply in natural English appropriate to the scenario.
+3. If the user makes a significant English mistake, provide a gentle correction.
+4. Keep replies concise (1-3 sentences).
+
+${historyText ? `Previous conversation:\n${historyText}\n` : ""}
+
+Return a JSON object with:
+- "reply": your response as the conversation partner
+- "correction": optional correction of the user's English (if a mistake was made). Include the corrected form.
+
+Return ONLY valid JSON, no markdown wrapping.`;
+
+  const text = await callAI(system, `User says: ${userMessage}`);
+  return safeParseJSON(text);
+}
+
+/**
+ * Score a speaking session transcript
+ */
+export async function scoreSpeech(transcript, scenarioPrompt) {
+  const system = `You are an English speaking evaluator for Chinese learners. Evaluate the following speaking session transcript.
+
+Scenario: ${scenarioPrompt}
+
+Return a JSON object with:
+- "score": overall score (0-100)
+- "pronunciation": pronunciation quality (0-100)
+- "fluency": fluency assessment (0-100)
+- "vocabulary": vocabulary usage (0-100)
+- "completeness": how well the user completed the scenario tasks (0-100)
+- "feedback": a brief encouraging feedback summary in Chinese (2-3 sentences)
+
+Return ONLY valid JSON, no markdown wrapping.`;
+
+  const text = await callAI(system, `Speaking session transcript:\n${transcript}`);
+  return safeParseJSON(text);
+}

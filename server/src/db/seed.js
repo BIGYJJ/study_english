@@ -90,6 +90,24 @@ async function seed() {
       created_at TEXT DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS speaking_scenarios (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      context_prompt TEXT NOT NULL,
+      level TEXT DEFAULT 'B1',
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS speaking_sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      scenario_id INTEGER NOT NULL REFERENCES speaking_scenarios(id),
+      score INTEGER DEFAULT 0,
+      feedback TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS settings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -200,6 +218,20 @@ async function seed() {
       insertSession.run(1, "listening", 10 + Math.floor(Math.random() * 15), dateStr);
     }
   }
+
+  // Speaking scenarios
+  const insertScenario = sqlite.prepare(
+    "INSERT OR IGNORE INTO speaking_scenarios (id, title, description, context_prompt, level) VALUES (?, ?, ?, ?, ?)"
+  );
+  const scenarioData = [
+    [1, "Ordering at a Cafe", "Practice ordering drinks and food at a coffee shop. Learn common expressions for cafes.", "You are a friendly barista at a busy coffee shop. Greet the customer, take their order (ask what they want to drink and eat), confirm the order, and tell them the total price. Keep the conversation natural and casual. The customer is a Chinese English learner — speak clearly and at moderate speed.", "A2"],
+    [2, "Job Interview", "Practice answering common job interview questions in English. Build professional vocabulary.", "You are a friendly HR interviewer at a tech company conducting an interview for a junior software developer position. Ask typical interview questions: introduce yourself, strengths and weaknesses, why this company, experience with projects. Be encouraging but professional. The candidate is a Chinese English learner.", "B2"],
+    [3, "Travel Conversation", "Practice travel-related English conversations: asking directions, ordering, checking into hotels.", "You are a helpful local at a popular tourist destination. The traveler (a Chinese English learner) may ask for directions, restaurant recommendations, or local tips. Be friendly and helpful. Speak naturally but clearly. Answer questions about nearby attractions, transportation, and local customs.", "B1"],
+  ];
+  for (const s of scenarioData) {
+    insertScenario.run(...s);
+  }
+  console.log("  Speaking scenarios:", scenarioData.length);
 
   console.log("  Words:", wordData.length);
   console.log("  Examples:", exampleData.length);

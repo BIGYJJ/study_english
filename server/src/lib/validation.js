@@ -73,3 +73,12 @@ export const aiReviewWritingSchema = z.object({
   essay: z.string().min(1, "请提供作文内容").max(10000),
   topic: z.string().max(500).default(""),
 });
+
+// ── Speaking ──
+export const startSpeakingSessionSchema = z.object({
+  scenarioId: z.number().int().positive("无效的场景ID"),
+});
+
+export const sendSpeakingMessageSchema = z.object({
+  text: z.string().min(1, "请输入消息内容").max(2000),
+});
