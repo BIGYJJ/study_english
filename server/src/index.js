@@ -51,9 +51,10 @@ const staticOpts = {
 };
 app.use(express.static(root, staticOpts));
 
-// GET / → the real app
+// GET / → the real app (production: precompiled bundle; dev: Babel in-browser)
+const appEntry = process.env.NODE_ENV === "production" ? "app-prod.html" : "app.html";
 app.get("/", (_req, res) => {
-  res.sendFile(path.join(root, "app.html"));
+  res.sendFile(path.join(root, appEntry));
 });
 
 // GET /design → original design canvas preview

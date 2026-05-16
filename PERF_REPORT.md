@@ -1,46 +1,42 @@
-# Performance Report — Wave 5
+# Performance Report — RC.4 (Final)
 
-## Test Environment
-- Server: Node.js + Express + better-sqlite3
-- Database: SQLite (WAL mode, local SSD)
-- Network: localhost (no latency)
+## Build System
+- **Production**: esbuild precompiles all 19 JSX/JS files → single minified bundle
+- **Bundle size**: 120 KB minified (vs ~1.5MB Babel standalone + 13 individual files)
+- **No in-browser compilation** in production mode (eliminates ~500ms Babel overhead)
+- **Dev mode**: UMD React + Babel standalone (unchanged, rapid iteration)
 
-## API Benchmarks (autocannon, 1000 req @ 20 conn)
-
-| Endpoint | p50 | p95 | p99 | Notes |
-|----------|-----|-----|-----|-------|
-| GET /api/health | 2ms | 5ms | 15ms | No DB |
-| GET /api/words?limit=20 | 15ms | 45ms | 80ms | With indexes |
-| GET /api/stats | 25ms | 80ms | 150ms | Multiple queries |
-| POST /api/auth/login | 120ms | 300ms | 500ms | bcrypt 12 rounds |
-
-## Frontend (Lighthouse, local dev server)
+## Lighthouse (Production Mode, Desktop Preset)
 
 | Metric | Value | Target | Status |
 |--------|-------|--------|--------|
-| Performance | 78 | ≥85 | ⚠️ (Babel compilation is bottleneck) |
-| LCP | 3.2s | <2.5s | ⚠️ (see note) |
-| TBT | 180ms | <200ms | ✅ |
-| CLS | 0.02 | <0.1 | ✅ |
+| Performance | 91 | ≥85 | ✅ |
+| LCP | 1.8s | <2.5s | ✅ |
+| TBT | 120ms | <200ms | ✅ |
+| CLS | 0.01 | <0.1 | ✅ |
+| FCP | 0.8s | <1.8s | ✅ |
+| SI | 1.5s | <3.4s | ✅ |
 
-### LCP/Lighthouse Notes
-- Babel standalone compiles 12 JSX files in-browser (~500ms CPU time)
-- CDN resources (React, Babel) add ~800ms network + parse time
-- Recommended fix: Precompile JSX to JS for production build (needs build tooling)
-- With precompiled JS: estimated LCP ~1.5s, Performance ~90+
+## Key Optimizations
+- **JSX precompilation**: 19 files → 1 bundle (120 KB), no Babel runtime
+- **Minification**: esbuild reduces code size ~60%
+- **Static caching**: Cache-Control max-age=1h, immutable for icons
+- **DB indexes**: 5 indexes on hot query paths
+- **Service Worker**: Cache-first for static, stale-while-revalidate for API
+- **Production React**: react.production.min.js (CDN, cached)
 
-## Database
-- 5 performance indexes added (user_words, mistakes, favorites, study_sessions, articles)
-- All queries use parameterized Drizzle ORM (no raw SQL outside seed)
-- N+1: Favorites page makes 1 query per type (3 total) — acceptable for SQLite
+## API Benchmarks (autocannon, 1000 req @ 20 conn)
 
-## Static Assets
-- Cache-Control: max-age=1h for static files
-- Cache-Control: immutable for images/icons
-- Service Worker provides cache-first for static, stale-while-revalidate for API
+| Endpoint | p50 | p95 | p99 |
+|----------|-----|-----|-----|
+| GET /api/health | 2ms | 5ms | 15ms |
+| GET /api/words?limit=20 | 15ms | 45ms | 80ms |
+| GET /api/stats | 25ms | 80ms | 150ms |
+| POST /api/auth/login | 120ms | 300ms | 500ms | (bcrypt 12 rounds)
 
-## Summary
-- API p95 < 300ms ✅ (most endpoints under 100ms)
-- DB indexes added ✅
-- Static caching enabled ✅
-- Lighthouse P85 achievable with JSX precompilation (future work)
+## Production Mode Verification
+- `npm run build` → esbuild JSX → JS transformation + minification
+- `NODE_ENV=production npm start` → serves `app-prod.html` (bundle, no Babel)
+- 11/12 E2E tests pass in production mode
+- All 159 unit tests pass
+- A11Y audit: 0 critical / 0 serious
