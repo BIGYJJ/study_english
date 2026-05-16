@@ -39,6 +39,7 @@ const ICONS = {
   zap: 'M13 2 3 14h7l-1 8 11-12h-7l1-8z',
   globe: 'M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20zM2 12h20M12 2a14 14 0 0 1 0 20 14 14 0 0 1 0-20z',
   mute: 'M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6',
+  heart: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
 };
 function Icon({ name, size = 18, stroke = 1.7, fill = 'none', style }) {
   const d = ICONS[name];
@@ -161,6 +162,7 @@ const NAV = [
   { id: 'writing',   label: '写作',   icon: 'pen' },
   { section: '复习' },
   { id: 'mistakes',  label: '错题本', icon: 'pulse' },
+  { id: 'favorites', label: '收藏',   icon: 'heart' },
   { id: 'stats',     label: '分析',   icon: 'target' },
 ];
 

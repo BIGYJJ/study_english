@@ -6,8 +6,31 @@ function MistakesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [favSet, setFavSet] = useState(new Set());
 
-  async function load() {
+  async function loadFavorites() {
+    try {
+      const data = await window.api.favorites();
+      const mistakeFavs = (data.grouped.mistake || []);
+      const set = new Set();
+      for (const f of mistakeFavs) {
+        set.add(f.itemId);
+      }
+      setFavSet(set);
+    } catch (e) {
+      console.warn("loadFavorites failed:", e.message);
+    }
+  }
+
+  async function handleToggleFav(mistakeId, e) {
+    e.stopPropagation();
+    try {
+      await window.api.toggleFavorite("mistake", mistakeId);
+      loadFavorites();
+    } catch (err) {
+      console.warn("toggle fav error:", err.message);
+    }
+  }
     setLoading(true);
     try {
       const params = categoryFilter ? { category: categoryFilter } : {};
@@ -21,7 +44,7 @@ function MistakesPage() {
     }
   }
 
-  useEffect(() => { load(); }, [categoryFilter]);
+  useEffect(() => { load(); loadFavorites(); }, [categoryFilter]);
 
   const categoryLabel = { grammar: "语法", spelling: "拼写", "word-choice": "用词", collocation: "搭配", logic: "逻辑衔接" };
   const categoryTone = { grammar: "rose", spelling: "amber", "word-choice": "coral", collocation: "sky", logic: "sage" };
@@ -97,7 +120,7 @@ function MistakesPage() {
               <Card padding={0}>
                 {items.map((m, i) => (
                   <div key={m.id} style={{
-                    display: "grid", gridTemplateColumns: "1fr 1fr 200px 80px",
+                    display: "grid", gridTemplateColumns: "1fr 1fr 200px 80px 36px",
                     alignItems: "center", gap: 14, padding: "12px 18px",
                     borderTop: i === 0 ? "none" : "1px solid var(--border-soft)",
                   }}>
@@ -105,6 +128,10 @@ function MistakesPage() {
                     <div className="serif" style={{ fontSize: 14, color: "var(--ink)" }}>{m.toText}</div>
                     <div style={{ fontSize: 11.5, color: "var(--ink-4)" }}>{m.source}</div>
                     <div style={{ fontSize: 11.5, color: "var(--ink-4)" }}>{m.createdAt?.slice(0, 10)}</div>
+                    <button className="btn ghost sm" onClick={(e) => handleToggleFav(m.id, e)}
+                      style={{ padding: "2px 4px", justifyContent: "center" }}>
+                      <Icon name="heart" size={16} fill={favSet.has(m.id) ? "var(--coral)" : "none"} />
+                    </button>
                   </div>
                 ))}
               </Card>

@@ -111,4 +111,9 @@ window.api = {
   exportData: () => request("GET", "/settings/export"),
   deleteAccount: () => request("POST", "/settings/delete-account"),
   exportAnki: () => request("POST", "/settings/export-anki"),
+
+  // Favorites
+  favorites: () => request("GET", "/favorites"),
+  toggleFavorite: (itemType, itemId) => request("POST", "/favorites/toggle", { itemType, itemId }),
+  removeFavorite: (id) => request("DELETE", `/favorites/${id}`),
 };

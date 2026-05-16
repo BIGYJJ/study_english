@@ -23,6 +23,7 @@ import aiRoutes from "./routes/ai.js";
 import speakingRoutes from "./routes/speaking.js";
 import listeningRoutes from "./routes/listening.js";
 import settingsRoutes from "./routes/settings.js";
+import favoritesRoutes from "./routes/favorites.js";
 import clientErrorRoutes from "./routes/client-error.js";
 
 const app = express();
@@ -62,6 +63,7 @@ app.use("/api/ai", authMiddleware, aiLimiter, aiRoutes);
 app.use("/api/speaking", authMiddleware, speakingRoutes);
 app.use("/api/listening", authMiddleware, listeningRoutes);
 app.use("/api/settings", authMiddleware, settingsRoutes);
+app.use("/api/favorites", authMiddleware, favoritesRoutes);
 
 // Client error reporting (public)
 app.use("/api/log/client-error", clientErrorRoutes);

@@ -3,8 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#E06B4A" />
-  <link rel="manifest" href="/manifest.json" />
   <title>Lumen — AI 英语学习</title>
   <link rel="stylesheet" href="tokens.css" />
   <style>
@@ -27,13 +25,6 @@
   <script type="text/babel" src="app/auth.jsx"></script>
   <script type="text/babel" src="app/router.js"></script>
 
-  <!-- i18n -->
-  <script src="/app/i18n.js"></script>
-  <script>
-    i18n.load('zh');
-    i18n.load('en');
-  </script>
-
   <!-- Pages -->
   <script type="text/babel" src="app/pages/LoginPage.jsx"></script>
   <script type="text/babel" src="app/pages/DashboardPage.jsx"></script>
@@ -44,6 +35,7 @@
   <script type="text/babel" src="app/pages/SpeakingPage.jsx"></script>
   <script type="text/babel" src="app/pages/WritingPage.jsx"></script>
   <script type="text/babel" src="app/pages/MistakesPage.jsx"></script>
+  <script type="text/babel" src="app/pages/FavoritesPage.jsx"></script>
   <script type="text/babel" src="app/pages/StatsPage.jsx"></script>
   <script type="text/babel" src="app/pages/SettingsPage.jsx"></script>
 
@@ -52,12 +44,6 @@
 
   <script type="text/babel" data-presets="env,react">
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
   </script>
 </body>
 </html>

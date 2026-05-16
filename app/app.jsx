@@ -11,6 +11,7 @@ function App() {
     { path: "/speaking", component: SpeakingPage, requireAuth: true },
     { path: "/writing", component: WritingPage, requireAuth: true },
     { path: "/mistakes", component: MistakesPage, requireAuth: true },
+    { path: "/favorites", component: FavoritesPage, requireAuth: true },
     { path: "/stats", component: StatsPage, requireAuth: true },
     { path: "/settings", component: SettingsPage, requireAuth: true },
   ];
