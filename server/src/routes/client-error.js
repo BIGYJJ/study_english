@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validate } from "../middleware/validation.js";
+import { logger } from "../lib/logger.js";
 
 const clientErrorSchema = z.object({
   message: z.string().min(1, "错误信息不能为空").max(2000),
@@ -12,13 +13,8 @@ const router = Router();
 
 router.post("/", validate(clientErrorSchema), (req, res) => {
   const { message, stack, location } = req.body;
-  const requestId = req.requestId || "client";
 
-  console.error(
-    `[${requestId}] Client error: ${message}` +
-      (location ? ` at ${location}` : "") +
-      (stack ? `\n${stack}` : "")
-  );
+  logger.error({ location, stack }, `Client error: ${message}`);
 
   res.status(201).json({ ok: true });
 });

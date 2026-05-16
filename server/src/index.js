@@ -7,8 +7,11 @@ import { fileURLToPath } from "url";
 import { config, validateConfig } from "./config.js";
 import { authMiddleware } from "./middleware/auth.js";
 import { requestIdMiddleware, errorHandler } from "./middleware/error-handler.js";
+import { apiLimiter, authLimiter, aiLimiter } from "./middleware/rate-limit.js";
+import { originCheck } from "./middleware/csrf.js";
+import { logger } from "./lib/logger.js";
 
-import { initializeDatabase } from "./db/index.js";
+import { initializeDatabase, sqlite } from "./db/index.js";
 
 // Import routes
 import authRoutes from "./routes/auth.js";
@@ -24,6 +27,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(requestIdMiddleware);
+app.use("/api", originCheck);
+app.use("/api", apiLimiter);
 
 // Project root for serving frontend files
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -43,22 +48,43 @@ app.get("/design", (_req, res) => {
 });
 
 // Public routes
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", authLimiter, authRoutes);
 
 // Protected routes
 app.use("/api/words", authMiddleware, wordRoutes);
 app.use("/api/articles", authMiddleware, articleRoutes);
 app.use("/api/mistakes", authMiddleware, mistakeRoutes);
 app.use("/api/stats", authMiddleware, statRoutes);
-app.use("/api/ai", authMiddleware, aiRoutes);
+app.use("/api/ai", authMiddleware, aiLimiter, aiRoutes);
 
 // Client error reporting (public)
 app.use("/api/log/client-error", clientErrorRoutes);
 
 // Health + debug
+const startTime = new Date();
+
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, timestamp: new Date().toISOString() });
+  res.json({
+    ok: true,
+    uptime: Math.floor((Date.now() - startTime.getTime()) / 1000),
+    timestamp: new Date().toISOString(),
+  });
 });
+
+app.get("/api/ready", (_req, res) => {
+  let dbOk = true;
+  try {
+    sqlite.prepare("SELECT 1").get();
+  } catch {
+    dbOk = false;
+  }
+  res.json({
+    ready: dbOk,
+    db: dbOk ? "connected" : "disconnected",
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get("/api/debug", (_req, res) => {
   res.json({
     root,
@@ -76,6 +102,6 @@ validateConfig();
 // Initialize database (create tables + seed demo data if empty), then start
 initializeDatabase().then(() => {
   app.listen(config.port, () => {
-    console.log(`Lumen server running on http://localhost:${config.port}`);
+    logger.info({ port: config.port }, "Lumen server started");
   });
 });

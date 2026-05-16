@@ -1,118 +1,45 @@
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import * as schema from "./schema.js";
 import { config } from "../config.js";
+import { logger } from "../lib/logger.js";
 import bcrypt from "bcryptjs";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const sqlite = new Database(config.databaseUrl);
 sqlite.pragma("journal_mode = WAL");
 sqlite.pragma("foreign_keys = ON");
 
 export const db = drizzle(sqlite, { schema });
-export { schema };
+export { schema, sqlite };
 
-function createTables() {
-  sqlite.exec(`
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      target_level TEXT DEFAULT 'B2',
-      daily_goal_minutes INTEGER DEFAULT 30,
-      daily_new_words INTEGER DEFAULT 20,
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS words (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      word TEXT NOT NULL,
-      pos TEXT DEFAULT '',
-      definition TEXT NOT NULL,
-      phonetic TEXT DEFAULT '',
-      level TEXT DEFAULT 'B1',
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS word_examples (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
-      sentence TEXT NOT NULL,
-      translation TEXT DEFAULT ''
-    );
-
-    CREATE TABLE IF NOT EXISTS user_words (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
-      stage INTEGER DEFAULT 0,
-      ease_factor REAL DEFAULT 2.5,
-      interval_days INTEGER DEFAULT 0,
-      repetitions INTEGER DEFAULT 0,
-      next_review_at TEXT DEFAULT (datetime('now')),
-      last_review_at TEXT,
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS articles (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      source TEXT DEFAULT '',
-      content TEXT NOT NULL,
-      level TEXT DEFAULT 'B1',
-      word_count INTEGER DEFAULT 0,
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS article_words (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
-      word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE
-    );
-
-    CREATE TABLE IF NOT EXISTS mistakes (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      category TEXT NOT NULL,
-      from_text TEXT NOT NULL,
-      to_text TEXT NOT NULL,
-      source TEXT DEFAULT '',
-      review_count INTEGER DEFAULT 0,
-      reviewed_at TEXT,
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS study_sessions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      module TEXT NOT NULL,
-      duration_minutes INTEGER DEFAULT 0,
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS settings (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      key TEXT NOT NULL,
-      value TEXT NOT NULL
-    );
-  `);
+function runMigrations() {
+  const migrationsPath = path.resolve(__dirname, "..", "..", "migrations");
+  if (fs.existsSync(migrationsPath)) {
+    migrate(db, { migrationsFolder: migrationsPath });
+    logger.info("Migrations applied successfully");
+  } else {
+    logger.warn("No migrations directory found, skipping migrations");
+  }
 }
 
 async function seedIfEmpty() {
   const row = sqlite.prepare("SELECT COUNT(*) as count FROM users").get();
   if (row.count > 0) return;
 
-  console.log("Seeding database...");
+  logger.info("Seeding database...");
 
-  // Demo user
   const hash = await bcrypt.hash("123456", 10);
   sqlite.prepare(
     "INSERT OR IGNORE INTO users (id, name, email, password_hash) VALUES (?, ?, ?, ?)"
   ).run(1, "林深", "demo@lumen.app", hash);
-  console.log("  User: demo@lumen.app / 123456");
+  logger.info("  User: demo@lumen.app / 123456");
 
-  // Sample words
   const wordData = [
     ["meticulous", "adj.", "一丝不苟的；极其注意细节的", "/məˈtɪkjələs/", "B2"],
     ["undermine", "v.", "逐渐削弱；暗中破坏", "/ˌʌndərˈmaɪn/", "B2"],
@@ -169,7 +96,6 @@ async function seedIfEmpty() {
     insertUserWord.run(1, i + 1, Math.min(i + 1, 5), i < 3 ? 1 : 3, dateStr);
   }
 
-  // Sample mistakes
   const insertMistake = sqlite.prepare(
     "INSERT INTO mistakes (user_id, category, from_text, to_text, source, created_at) VALUES (?, ?, ?, ?, ?, ?)"
   );
@@ -186,7 +112,6 @@ async function seedIfEmpty() {
     insertMistake.run(...m);
   }
 
-  // Sample study sessions
   const insertSession = sqlite.prepare(
     "INSERT INTO study_sessions (user_id, module, duration_minutes, created_at) VALUES (?, ?, ?, ?)"
   );
@@ -205,13 +130,10 @@ async function seedIfEmpty() {
     }
   }
 
-  console.log("  Words:", wordData.length);
-  console.log("  Examples:", exampleData.length);
-  console.log("  Mistakes:", mistakeData.length);
-  console.log("Seed complete!");
+  logger.info({ words: wordData.length, examples: exampleData.length, mistakes: mistakeData.length }, "Seed complete");
 }
 
 export async function initializeDatabase() {
-  createTables();
+  runMigrations();
   await seedIfEmpty();
 }

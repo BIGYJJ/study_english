@@ -23,7 +23,7 @@ router.post("/register", validate(registerSchema), async (req, res) => {
       return res.status(409).json({ error: "该邮箱已注册" });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     const result = db
       .insert(schema.users)
       .values({ name, email, passwordHash })

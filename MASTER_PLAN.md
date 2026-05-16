@@ -53,7 +53,7 @@ Total   ████████████████ (~23–42h machine time
 | 1.11 | 合并到 main | 1.10 | 10m | finishing-a-development-branch | 所有 Task squash merge 到 main；MASTER_PLAN.md 复选框打勾 |
 
 - [x] 1.1 输入校验层
-- [ ] 1.2 全局错误中间件 + 客户端 ErrorBoundary
+- [x] 1.2 全局错误中间件 + 客户端 ErrorBoundary
 - [ ] 1.3 结构化日志
 - [ ] 1.4 速率限制
 - [ ] 1.5 密码策略 + bcrypt 升级
