@@ -165,8 +165,8 @@ const NAV = [
   { id: 'stats',     label: '分析',   icon: 'target' },
 ];
 
-function Sidebar({ active = 'home', compact = false, user = {}, streak = 0 }) {
-  const displayName = user.name || '同学';
+function Sidebar({ active = 'home', compact = false, user, streak = 0 }) {
+  const displayName = (user && user.name) || '同学';
   const streakText = streak > 0 ? `第 ${streak} 天` : '新用户';
 
   function go(id) {
