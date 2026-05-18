@@ -34,11 +34,94 @@ function ReadingList({ user }) {
     <ErrorState message={error} onRetry={() => window.location.reload()} />
   </AppShell>;
 
+  const [showImport, setShowImport] = useState(false);
+  const [importUrl, setImportUrl] = useState("");
+  const [importText, setImportText] = useState("");
+  const [importTitle, setImportTitle] = useState("");
+  const [importTab, setImportTab] = useState("url");
+  const [importing, setImporting] = useState(false);
+
+  async function handleImportUrl() {
+    if (!importUrl.trim()) return;
+    setImporting(true);
+    try {
+      const resp = await fetch("/api/articles/import-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("lumen_token") },
+        body: JSON.stringify({ url: importUrl.trim() }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error);
+      setShowImport(false);
+      navigate(`/reading/${data.articleId}`);
+    } catch (e) {
+      alert("导入失败: " + e.message);
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function handleImportText() {
+    if (!importTitle.trim() || !importText.trim()) return;
+    setImporting(true);
+    try {
+      const data = await window.api.createArticle(importTitle.trim(), "manual", importText.trim(), "B1");
+      setShowImport(false);
+      navigate(`/reading/${data.id}`);
+    } catch (e) {
+      alert("导入失败: " + e.message);
+    } finally {
+      setImporting(false);
+    }
+  }
+
   return (
-    <AppShell active="reading" user={user} topbar={<TopBar title="阅读" />}>
+    <AppShell active="reading" user={user} topbar={<TopBar title="阅读" right={
+      <button className="btn primary sm" onClick={() => setShowImport(true)} style={{ marginRight: 8 }}>
+        <Icon name="plus" size={13} /> 导入
+      </button>
+    } />}>
       <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
+
+        {/* Import Modal */}
+        {showImport && (
+          <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.3)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}
+            onClick={(e) => { if (e.target === e.currentTarget) setShowImport(false); }}>
+            <div style={{ background: "var(--surface)", borderRadius: 16, padding: 28, width: 520, maxHeight: "80%", overflow: "auto", boxShadow: "0 8px 40px rgba(0,0,0,.2)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+                <span style={{ fontSize: 16, fontWeight: 600 }}>导入文章</span>
+                <button className="btn ghost sm" onClick={() => setShowImport(false)}><Icon name="cross" size={14} /></button>
+              </div>
+              <div style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: "1px solid var(--border)" }}>
+                {["url", "paste"].map(t => (
+                  <button key={t} className="btn ghost sm"
+                    onClick={() => setImportTab(t)}
+                    style={{ padding: "8px 16px", borderRadius: "8px 8px 0 0", fontWeight: importTab === t ? 600 : 400, color: importTab === t ? "var(--coral)" : "var(--ink-3)", borderBottom: importTab === t ? "2px solid var(--coral)" : "none" }}>
+                    {t === "url" ? "URL 导入" : "粘贴文本"}
+                  </button>
+                ))}
+              </div>
+              {importTab === "url" ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <input type="url" value={importUrl} onChange={e => setImportUrl(e.target.value)} placeholder="https://example.com/article"
+                    style={{ height: 40, padding: "0 14px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none" }} />
+                  <button className="btn primary" onClick={handleImportUrl} disabled={importing || !importUrl.trim()}>{importing ? "导入中..." : "导入 URL"}</button>
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <input type="text" value={importTitle} onChange={e => setImportTitle(e.target.value)} placeholder="文章标题"
+                    style={{ height: 40, padding: "0 14px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none" }} />
+                  <textarea value={importText} onChange={e => setImportText(e.target.value)} placeholder="粘贴文章正文..."
+                    style={{ width: "100%", height: 200, padding: 14, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none", resize: "vertical", fontFamily: "var(--font-display)", lineHeight: 1.7 }} />
+                  <button className="btn primary" onClick={handleImportText} disabled={importing || !importTitle.trim() || !importText.trim()}>{importing ? "导入中..." : "粘贴导入"}</button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {articles.length === 0 ? (
-          <EmptyState icon="book" title="文库为空" description="粘贴文章或让 AI 推荐适合你水平的阅读材料" />
+          <EmptyState icon="book" title="文库为空" description="点击'导入'粘贴文章或通过 URL 导入" />
         ) : (
           <>
             <Card padding={0}>

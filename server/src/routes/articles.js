@@ -4,8 +4,30 @@ import { db, schema } from "../db/index.js";
 import { validate } from "../middleware/validation.js";
 import { createArticleSchema } from "../lib/validation.js";
 import { eq, desc } from "drizzle-orm";
+import { Readability } from "@mozilla/readability";
+import { JSDOM } from "jsdom";
+import { isAIConfigured, explainWord } from "../lib/ai.js";
+import { z } from "zod";
 
 const router = Router();
+
+const importUrlSchema = z.object({ url: z.string().url().max(2000) });
+
+// SSRF defense: reject private/local IP ranges
+const SSRF_BLOCKED = [
+  /^https?:\/\/127\./,
+  /^https?:\/\/localhost/i,
+  /^https?:\/\/10\./,
+  /^https?:\/\/192\.168\./,
+  /^https?:\/\/172\.(1[6-9]|2\d|3[01])\./,
+  /^https?:\/\/0\.0\.0\.0/,
+  /^https?:\/\/\[::1\]/,
+  /^file:\/\//i,
+];
+
+function isSSRF(url) {
+  return SSRF_BLOCKED.some((r) => r.test(url));
+}
 
 // GET /api/articles — article list
 router.get("/", (req, res) => {
@@ -76,6 +98,84 @@ router.post("/", validate(createArticleSchema), (req, res) => {
   } catch (err) {
     console.error("create article error:", err);
     res.status(500).json({ error: "创建文章失败" });
+  }
+});
+
+// POST /api/articles/import-url — import article from URL
+router.post("/import-url", async (req, res) => {
+  try {
+    const parsed = importUrlSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "请提供有效的 HTTPS URL" });
+    }
+
+    const { url } = parsed.data;
+
+    if (isSSRF(url)) {
+      return res.status(403).json({ error: "不允许导入该地址" });
+    }
+
+    if (!url.startsWith("https://") && !url.startsWith("http://")) {
+      return res.status(400).json({ error: "仅支持 HTTP/HTTPS URL" });
+    }
+
+    // Fetch with timeout
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    let resp;
+    try {
+      resp = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": "Lumen/1.0" } });
+    } catch (e) {
+      clearTimeout(timer);
+      return res.status(502).json({ error: "无法访问该 URL: " + e.message });
+    }
+    clearTimeout(timer);
+
+    if (!resp.ok) {
+      return res.status(502).json({ error: `URL 返回 ${resp.status}` });
+    }
+
+    // Limit response size
+    const text = await resp.text();
+    if (text.length > 1024 * 1024) {
+      return res.status(413).json({ error: "文章内容过大（>1MB）" });
+    }
+
+    // Extract with Readability
+    const dom = new JSDOM(text, { url });
+    const reader = new Readability(dom.window.document);
+    const extracted = reader.parse();
+
+    if (!extracted || !extracted.title || !extracted.textContent) {
+      return res.status(422).json({ error: "无法从该页面提取文章内容，请尝试粘贴文本导入" });
+    }
+
+    // Clean content: remove excess whitespace
+    const content = extracted.textContent.replace(/\n{3,}/g, "\n\n").trim();
+    const wordCount = content.split(/\s+/).length;
+
+    // Heuristic level estimate
+    const avgWordLen = content.replace(/\s+/g, "").length / Math.max(wordCount, 1);
+    const level = avgWordLen > 6 ? "C1" : avgWordLen > 5 ? "B2" : avgWordLen > 4.3 ? "B1" : "A2";
+
+    const result = db.insert(schema.articles).values({
+      title: extracted.title.slice(0, 200),
+      source: new URL(url).hostname,
+      content,
+      level,
+      wordCount,
+    }).run();
+
+    res.json({
+      articleId: result.lastInsertRowid,
+      title: extracted.title,
+      level,
+      wordCount,
+      excerpt: content.slice(0, 300),
+    });
+  } catch (err) {
+    console.error("import-url error:", err);
+    res.status(500).json({ error: "导入失败: " + err.message });
   }
 });
 
