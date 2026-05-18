@@ -279,3 +279,37 @@ Requirements:
     return { _error: "AI deep dive unavailable" };
   }
 }
+
+/**
+ * Analyze a selected text segment. Returns translation, synonyms, grammar notes, etc.
+ * Best-effort: any field may be empty on AI failure.
+ */
+export async function analyzeSegment(text, context, signal) {
+  const system = `You are an English tutor for Chinese learners. Analyze the given text segment.
+Return ONLY valid JSON, no markdown:
+
+{
+  "translation": "中文翻译",
+  "synonyms": [{ "phrase": "synonym phrase", "meaning": "中文解释" }],
+  "similar_expressions": [{ "phrase": "similar pattern", "example": "English example" }],
+  "grammar_notes": "语法说明（中文）",
+  "cultural_references": "文化背景/典故（中文，如无则空字符串）"
+}`;
+
+  const prompt = `Text: "${text}"${context ? `\nSurrounding context: "${context}"` : ""}`;
+
+  try {
+    const raw = await callAI(system, prompt, signal);
+    const parsed = safeParseJSON(raw);
+    if (parsed.error) return { _error: parsed.error };
+    return {
+      translation: typeof parsed.translation === "string" ? parsed.translation : "",
+      synonyms: Array.isArray(parsed.synonyms) ? parsed.synonyms : [],
+      similar_expressions: Array.isArray(parsed.similar_expressions) ? parsed.similar_expressions : [],
+      grammar_notes: typeof parsed.grammar_notes === "string" ? parsed.grammar_notes : "",
+      cultural_references: typeof parsed.cultural_references === "string" ? parsed.cultural_references : "",
+    };
+  } catch {
+    return { _error: "AI analysis unavailable" };
+  }
+}

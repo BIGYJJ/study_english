@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { explainWord, generateExamples, generateReadingQuestion, reviewWriting, isAIConfigured, wordDeepDive } from "../lib/ai.js";
+import { explainWord, generateExamples, generateReadingQuestion, reviewWriting, isAIConfigured, wordDeepDive, analyzeSegment } from "../lib/ai.js";
 import { validate } from "../middleware/validation.js";
-import { aiExplainSchema, aiExamplesSchema, aiReadingQuestionSchema, aiReviewWritingSchema, wordDeepDiveSchema } from "../lib/validation.js";
+import { aiExplainSchema, aiExamplesSchema, aiReadingQuestionSchema, aiReviewWritingSchema, wordDeepDiveSchema, analyzeSegmentSchema } from "../lib/validation.js";
 import { db, schema } from "../db/index.js";
 import { eq } from "drizzle-orm";
 
@@ -193,6 +193,36 @@ router.post("/word-deep-dive/refresh", validate(wordDeepDiveSchema), async (req,
   }
 
   res.json(result);
+});
+
+// POST /api/ai/analyze-segment — analyze selected text
+router.post("/analyze-segment", validate(analyzeSegmentSchema), async (req, res) => {
+  const { text, context } = req.body;
+  const warnings = [];
+  let result = {};
+
+  if (isAIConfigured()) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 120000);
+    try {
+      result = await analyzeSegment(text, context || "", ctrl.signal);
+      if (result._error) warnings.push(result._error);
+    } catch (err) {
+      warnings.push("AI analysis failed: " + err.message);
+    }
+    clearTimeout(timer);
+  } else {
+    warnings.push("AI not configured");
+  }
+
+  res.json({
+    translation: result.translation || "",
+    synonyms: result.synonyms || [],
+    similar_expressions: result.similar_expressions || [],
+    grammar_notes: result.grammar_notes || "",
+    cultural_references: result.cultural_references || "",
+    warnings: warnings.length > 0 ? warnings : undefined,
+  });
 });
 
 export default router;

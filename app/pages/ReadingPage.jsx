@@ -79,6 +79,9 @@ function ReadingDetail({ id, user }) {
   const [words, setWords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selection, setSelection] = useState(null);
+  const [drawer, setDrawer] = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -87,6 +90,43 @@ function ReadingDetail({ id, user }) {
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }, [id]);
+
+  function handleMouseUp(e) {
+    setTimeout(() => {
+      const sel = window.getSelection();
+      const text = (sel && sel.toString() || "").trim();
+      if (text.length < 2 || text.length > 500) { setSelection(null); return; }
+      const range = sel.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      setSelection({
+        text,
+        context: (article?.content || "").slice(0, 2000),
+        x: rect.left + rect.width / 2,
+        y: rect.top - 8,
+      });
+    }, 50);
+  }
+
+  async function handleAnalyze() {
+    if (!selection) return;
+    setAnalyzing(true);
+    setDrawer({ loading: true, text: selection.text });
+    try {
+      const resp = await fetch("/api/ai/analyze-segment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("lumen_token") },
+        body: JSON.stringify({ text: selection.text, context: selection.context, articleId: parseInt(id) }),
+      });
+      const data = await resp.json();
+      setDrawer({ ...data, text: selection.text, loading: false });
+      setSelection(null);
+    } catch (e) {
+      setDrawer({ error: e.message, text: selection.text, loading: false });
+      setSelection(null);
+    } finally {
+      setAnalyzing(false);
+    }
+  }
 
   if (loading) return <AppShell active="reading" user={user} topbar={<TopBar breadcrumbs={["阅读", "..."]} />}>
     <div style={{ padding: `0 var(--page-px)` }}><SkeletonLines /></div>
@@ -104,29 +144,112 @@ function ReadingDetail({ id, user }) {
         </button>
       }/>
     }>
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
-        <h1 className="serif" style={{ fontSize: 28, fontWeight: 500, marginBottom: 8 }}>{article.title}</h1>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-          <Pill tone="neutral" size="xs">{article.level}</Pill>
-          <span style={{ fontSize: 12, color: "var(--ink-4)" }}>{article.wordCount} 词</span>
-          {article.source && <span style={{ fontSize: 12, color: "var(--ink-4)" }}>来源: {article.source}</span>}
+      <div style={{ display: "flex", height: "100%", position: "relative" }}>
+        {/* Main content */}
+        <div style={{ flex: 1, overflow: "auto", maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
+          <h1 className="serif" style={{ fontSize: 28, fontWeight: 500, marginBottom: 8 }}>{article.title}</h1>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+            <Pill tone="neutral" size="xs">{article.level}</Pill>
+            <span style={{ fontSize: 12, color: "var(--ink-4)" }}>{article.wordCount} 词</span>
+            {article.source && <span style={{ fontSize: 12, color: "var(--ink-4)" }}>来源: {article.source}</span>}
+          </div>
+          <div onMouseUp={handleMouseUp} style={{ fontSize: 15, lineHeight: 1.9, color: "var(--ink)", fontFamily: "var(--font-display)", userSelect: "text", cursor: "text" }}>
+            {article.content?.split("\n").map((p, i) => (
+              <p key={i} style={{ margin: "0 0 14px" }}>{p}</p>
+            ))}
+          </div>
+          {words.length > 0 && (
+            <Card style={{ marginTop: 24 }}>
+              <div style={{ fontSize: 12, color: "var(--ink-4)", letterSpacing: 1, textTransform: "uppercase", fontWeight: 500, marginBottom: 10 }}>文章词汇</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {words.map(w => (
+                  <Pill key={w.id} tone="coral" size="sm">{w.word} · {w.definition?.slice(0, 12)}</Pill>
+                ))}
+              </div>
+            </Card>
+          )}
         </div>
-        <div style={{ fontSize: 15, lineHeight: 1.9, color: "var(--ink)", fontFamily: "var(--font-display)" }}>
-          {article.content?.split("\n").map((p, i) => (
-            <p key={i} style={{ margin: "0 0 14px" }}>{p}</p>
-          ))}
-        </div>
-        {words.length > 0 && (
-          <Card style={{ marginTop: 24 }}>
-            <div style={{ fontSize: 12, color: "var(--ink-4)", letterSpacing: 1, textTransform: "uppercase", fontWeight: 500, marginBottom: 10 }}>文章词汇</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {words.map(w => (
-                <Pill key={w.id} tone="coral" size="sm">{w.word} · {w.definition?.slice(0, 12)}</Pill>
-              ))}
+
+        {/* Floating AI button */}
+        {selection && (
+          <div style={{ position: "fixed", left: selection.x, top: selection.y, transform: "translate(-50%, -100%)", zIndex: 100 }}>
+            <button className="btn primary sm" onClick={handleAnalyze} disabled={analyzing}
+              style={{ boxShadow: "0 4px 20px rgba(0,0,0,.15)", borderRadius: 20, padding: "6px 16px", fontSize: 13 }}>
+              <Icon name="sparkle" size={14} /> {analyzing ? "分析中..." : "AI 分析"}
+            </button>
+          </div>
+        )}
+
+        {/* Drawer */}
+        {drawer && (
+          <div style={{
+            width: 380, flex: "0 0 380px", borderLeft: "1px solid var(--border)",
+            background: "var(--surface)", overflow: "auto", padding: "20px 24px",
+            position: "relative",
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>AI 分析</span>
+              <button className="btn ghost sm" onClick={() => setDrawer(null)}><Icon name="cross" size={14} /></button>
             </div>
-          </Card>
+
+            {drawer.loading ? (
+              <SkeletonLines />
+            ) : drawer.error ? (
+              <ErrorState message={drawer.error} onRetry={handleAnalyze} />
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+                <Block label="原文" text={drawer.text} />
+                {drawer.translation && <Block label="翻译" text={drawer.translation} />}
+                {(drawer.synonyms || []).length > 0 && (
+                  <Section label="同义表达">
+                    {drawer.synonyms.map((s, i) => (
+                      <div key={i} style={{ fontSize: 13, marginBottom: 4 }}>
+                        <span style={{ fontWeight: 500 }}>{s.phrase}</span>
+                        {s.meaning && <span style={{ color: "var(--ink-3)", marginLeft: 8 }}>{s.meaning}</span>}
+                      </div>
+                    ))}
+                  </Section>
+                )}
+                {(drawer.similar_expressions || []).length > 0 && (
+                  <Section label="类似句型">
+                    {drawer.similar_expressions.map((s, i) => (
+                      <div key={i} style={{ fontSize: 13, marginBottom: 6, padding: "8px 12px", background: "var(--paper-2)", borderRadius: 8 }}>
+                        <div style={{ fontWeight: 500 }}>{s.phrase}</div>
+                        {s.example && <div style={{ color: "var(--ink-3)", fontSize: 12, marginTop: 2 }}>{s.example}</div>}
+                      </div>
+                    ))}
+                  </Section>
+                )}
+                {drawer.grammar_notes && <Block label="语法说明" text={drawer.grammar_notes} />}
+                {drawer.cultural_references && <Block label="文化典故" text={drawer.cultural_references} />}
+                {drawer.warnings && drawer.warnings.length > 0 && (
+                  <div style={{ padding: "8px 12px", borderRadius: 8, background: "var(--amber-soft)", color: "#7A5824", fontSize: 12 }}>
+                    <Icon name="zap" size={12} /> {drawer.warnings.join("; ")}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
     </AppShell>
+  );
+}
+
+function Block({ label, text }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10, color: "var(--ink-4)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 14, lineHeight: 1.7 }}>{text}</div>
+    </div>
+  );
+}
+
+function Section({ label, children }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10, color: "var(--ink-4)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>{label}</div>
+      {children}
+    </div>
   );
 }

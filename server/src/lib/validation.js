@@ -96,3 +96,9 @@ export const wordDeepDiveSchema = z.object({
   word: z.string().min(1).max(100),
   definition: z.string().max(500).optional(),
 });
+
+export const analyzeSegmentSchema = z.object({
+  text: z.string().min(1).max(500),
+  context: z.string().max(2000).optional(),
+  articleId: z.number().int().positive().optional(),
+});
