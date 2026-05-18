@@ -14,6 +14,16 @@ function ReadingList({ user }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
+  const [showImport, setShowImport] = useState(false);
+  const [importUrl, setImportUrl] = useState("");
+  const [importText, setImportText] = useState("");
+  const [importTitle, setImportTitle] = useState("");
+  const [importTab, setImportTab] = useState("url");
+  const [importing, setImporting] = useState(false);
+  const [showDiscover, setShowDiscover] = useState(false);
+  const [discoverTopic, setDiscoverTopic] = useState("");
+  const [discoverResults, setDiscoverResults] = useState(null);
+  const [discovering, setDiscovering] = useState(false);
   const limit = 20;
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -33,13 +43,6 @@ function ReadingList({ user }) {
   if (error) return <AppShell active="reading" user={user} topbar={<TopBar title="阅读" />}>
     <ErrorState message={error} onRetry={() => window.location.reload()} />
   </AppShell>;
-
-  const [showImport, setShowImport] = useState(false);
-  const [importUrl, setImportUrl] = useState("");
-  const [importText, setImportText] = useState("");
-  const [importTitle, setImportTitle] = useState("");
-  const [importTab, setImportTab] = useState("url");
-  const [importing, setImporting] = useState(false);
 
   async function handleImportUrl() {
     if (!importUrl.trim()) return;
@@ -75,11 +78,35 @@ function ReadingList({ user }) {
     }
   }
 
+  async function handleDiscover() {
+    if (!discoverTopic.trim()) return;
+    setDiscovering(true);
+    try {
+      const resp = await fetch("/api/articles/discover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("lumen_token") },
+        body: JSON.stringify({ topic: discoverTopic.trim() }),
+      });
+      const data = await resp.json();
+      if (resp.ok) setDiscoverResults(data.results || []);
+      else throw new Error(data.error);
+    } catch (e) {
+      alert("搜索失败: " + e.message);
+    } finally {
+      setDiscovering(false);
+    }
+  }
+
   return (
     <AppShell active="reading" user={user} topbar={<TopBar title="阅读" right={
-      <button className="btn primary sm" onClick={() => setShowImport(true)} style={{ marginRight: 8 }}>
-        <Icon name="plus" size={13} /> 导入
-      </button>
+      <div style={{ display: "flex", gap: 6 }}>
+        <button className="btn ghost sm" onClick={() => setShowDiscover(true)}>
+          <Icon name="search" size={13} /> AI 发现
+        </button>
+        <button className="btn primary sm" onClick={() => setShowImport(true)}>
+          <Icon name="plus" size={13} /> 导入
+        </button>
+      </div>
     } />}>
       <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
 
@@ -115,6 +142,50 @@ function ReadingList({ user }) {
                     style={{ width: "100%", height: 200, padding: 14, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none", resize: "vertical", fontFamily: "var(--font-display)", lineHeight: 1.7 }} />
                   <button className="btn primary" onClick={handleImportText} disabled={importing || !importTitle.trim() || !importText.trim()}>{importing ? "导入中..." : "粘贴导入"}</button>
                 </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Discover Modal */}
+        {showDiscover && (
+          <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.3)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}
+            onClick={(e) => { if (e.target === e.currentTarget) setShowDiscover(false); }}>
+            <div style={{ background: "var(--surface)", borderRadius: 16, padding: 28, width: 600, maxHeight: "80%", overflow: "auto", boxShadow: "0 8px 40px rgba(0,0,0,.2)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+                <span style={{ fontSize: 16, fontWeight: 600 }}><Icon name="search" size={15} /> AI 发现文章</span>
+                <button className="btn ghost sm" onClick={() => setShowDiscover(false)}><Icon name="cross" size={14} /></button>
+              </div>
+              <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+                <input value={discoverTopic} onChange={e => setDiscoverTopic(e.target.value)} placeholder="搜索主题，如 climate change B2"
+                  onKeyDown={e => e.key === "Enter" && handleDiscover()}
+                  style={{ flex: 1, height: 40, padding: "0 14px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none" }} />
+                <button className="btn primary sm" onClick={handleDiscover} disabled={discovering}
+                  style={{ borderRadius: 10, height: 40 }}>{discovering ? "搜索中..." : "搜索"}</button>
+              </div>
+              {discoverResults && discoverResults.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {discoverResults.map((r, i) => (
+                    <div key={i} style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid var(--border)" }}>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 4 }}>
+                        <span style={{ fontWeight: 600, fontSize: 14 }}>{r.title}</span>
+                        <Pill size="xs" tone="neutral">{r.estimatedLevel || "B2"}</Pill>
+                        {r.source === "AI-generated" && <Pill size="xs" tone="amber">AI 生成</Pill>}
+                      </div>
+                      <div style={{ fontSize: 12, color: "var(--ink-3)" }}>{r.summary}</div>
+                      <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                        {r.url && (
+                          <button className="btn ghost sm" onClick={() => { setImportUrl(r.url); setImportTab("url"); setShowDiscover(false); setShowImport(true); }}>
+                            <Icon name="plus" size={11} /> 导入
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {discoverResults && discoverResults.length === 0 && (
+                <div style={{ textAlign: "center", padding: 40, color: "var(--ink-3)" }}>未找到结果，换一个主题试试</div>
               )}
             </div>
           </div>

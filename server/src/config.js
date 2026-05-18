@@ -9,6 +9,7 @@ export const config = {
   deepseekBaseUrl: process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/anthropic",
   deepseekApiKey: process.env.DEEPSEEK_API_KEY || "",
   deepseekModel: process.env.DEEPSEEK_MODEL || "deepseek-chat",
+  tavilyApiKey: process.env.TAVILY_API_KEY || "",
 };
 
 export function validateConfig() {

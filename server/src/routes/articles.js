@@ -179,4 +179,27 @@ router.post("/import-url", async (req, res) => {
   }
 });
 
+// POST /api/articles/discover — AI-powered article discovery
+router.post("/discover", async (req, res) => {
+  try {
+    const { topic, level, maxResults } = req.body;
+    if (!topic || typeof topic !== "string" || topic.length > 200) {
+      return res.status(400).json({ error: "请输入搜索主题" });
+    }
+
+    const searchLevel = level || "B2";
+    const { discoverArticles } = await import("../lib/search.js");
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    const results = await discoverArticles(topic.trim(), searchLevel, ctrl.signal);
+    clearTimeout(timer);
+
+    res.json({ results: results.slice(0, maxResults || 5), topic, level: searchLevel });
+  } catch (err) {
+    console.error("discover error:", err);
+    res.status(500).json({ error: "搜索失败: " + err.message });
+  }
+});
+
 export default router;
