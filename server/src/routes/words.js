@@ -13,7 +13,7 @@ function withTimeout(promise, ms) {
 }
 import { validate } from "../middleware/validation.js";
 import { addWordSchema, reviewWordSchema } from "../lib/validation.js";
-import { eq, and, lte, desc, like, sql, inArray } from "drizzle-orm";
+import { eq, and, lte, desc, like, or, sql, inArray } from "drizzle-orm";
 
 const router = Router();
 
@@ -22,6 +22,17 @@ router.get("/", (req, res) => {
   try {
     const { search, level, status, sort = "next_review", page = "1", limit = "50" } = req.query;
     const offset = (parseInt(page) - 1) * parseInt(limit);
+
+    const conditions = [eq(schema.userWords.userId, req.userId)];
+    if (search) conditions.push(like(schema.words.word, `%${search}%`));
+    if (level) conditions.push(eq(schema.words.level, level));
+    if (status === "due") {
+      conditions.push(lte(schema.userWords.nextReviewAt, sql`datetime('now')`));
+    } else if (status === "mastered") {
+      conditions.push(eq(schema.userWords.stage, 6));
+    } else if (status === "learning") {
+      conditions.push(sql`${schema.userWords.stage} > 0 AND ${schema.userWords.stage} < 6`);
+    }
 
     let query = db
       .select({
@@ -38,21 +49,7 @@ router.get("/", (req, res) => {
       })
       .from(schema.userWords)
       .innerJoin(schema.words, eq(schema.userWords.wordId, schema.words.id))
-      .where(eq(schema.userWords.userId, req.userId));
-
-    if (search) {
-      query = query.where(like(schema.words.word, `%${search}%`));
-    }
-    if (level) {
-      query = query.where(eq(schema.words.level, level));
-    }
-    if (status === "due") {
-      query = query.where(lte(schema.userWords.nextReviewAt, sql`datetime('now')`));
-    } else if (status === "mastered") {
-      query = query.where(eq(schema.userWords.stage, 6));
-    } else if (status === "learning") {
-      query = query.where(sql`${schema.userWords.stage} > 0 AND ${schema.userWords.stage} < 6`);
-    }
+      .where(and(...conditions));
 
     if (sort === "next_review") {
       query = query.orderBy(schema.userWords.nextReviewAt);
@@ -67,6 +64,67 @@ router.get("/", (req, res) => {
   } catch (err) {
     console.error("get words error:", err);
     res.status(500).json({ error: "获取词库失败" });
+  }
+});
+
+// GET /api/words/dictionary - global local dictionary, not limited to a user's review deck
+router.get("/dictionary", (req, res) => {
+  try {
+    const { search = "", level, page = "1", limit = "50" } = req.query;
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 50));
+    const offset = (pageNum - 1) * limitNum;
+
+    const conditions = [];
+    if (search && String(search).trim()) {
+      const q = `%${String(search).trim()}%`;
+      conditions.push(or(
+        like(schema.words.word, q),
+        like(schema.words.definition, q)
+      ));
+    }
+    if (level) {
+      conditions.push(eq(schema.words.level, String(level)));
+    }
+
+    let query = db
+      .select({
+        id: schema.words.id,
+        word: schema.words.word,
+        pos: schema.words.pos,
+        definition: schema.words.definition,
+        phonetic: schema.words.phonetic,
+        level: schema.words.level,
+        userWordId: schema.userWords.id,
+        stage: schema.userWords.stage,
+        nextReviewAt: schema.userWords.nextReviewAt,
+      })
+      .from(schema.words)
+      .leftJoin(
+        schema.userWords,
+        and(
+          eq(schema.userWords.wordId, schema.words.id),
+          eq(schema.userWords.userId, req.userId)
+        )
+      );
+
+    if (conditions.length) query = query.where(and(...conditions));
+
+    const total = query.all().length;
+    const words = query
+      .orderBy(schema.words.word)
+      .limit(limitNum)
+      .offset(offset)
+      .all()
+      .map((row) => ({
+        ...row,
+        inReview: !!row.userWordId,
+      }));
+
+    res.json({ words, total, page: pageNum, limit: limitNum });
+  } catch (err) {
+    console.error("get dictionary error:", err);
+    res.status(500).json({ error: "获取本地词典失败" });
   }
 });
 

@@ -14,11 +14,12 @@ function ReadingList({ user }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
+  const [level, setLevel] = useState("");
+  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [showImport, setShowImport] = useState(false);
-  const [importUrl, setImportUrl] = useState("");
   const [importText, setImportText] = useState("");
   const [importTitle, setImportTitle] = useState("");
-  const [importTab, setImportTab] = useState("url");
   const [importing, setImporting] = useState(false);
   const [showDiscover, setShowDiscover] = useState(false);
   const [discoverTopic, setDiscoverTopic] = useState("");
@@ -30,11 +31,16 @@ function ReadingList({ user }) {
   useEffect(() => {
     setLoading(true);
     setError("");
-    window.api.articles({ page: String(page), limit: String(limit) })
+    window.api.articles({ page: String(page), limit: String(limit), level, search })
       .then(data => { setArticles(data.articles); setTotal(data.total); })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
-  }, [page]);
+  }, [page, level, search]);
+
+  function handleSearch() {
+    setPage(1);
+    setSearch(searchInput.trim());
+  }
 
   if (loading) return <AppShell active="reading" user={user} topbar={<TopBar title="阅读" />}>
     <div style={{ padding: `0 var(--page-px)` }}><SkeletonLines /></div>
@@ -43,26 +49,6 @@ function ReadingList({ user }) {
   if (error) return <AppShell active="reading" user={user} topbar={<TopBar title="阅读" />}>
     <ErrorState message={error} onRetry={() => window.location.reload()} />
   </AppShell>;
-
-  async function handleImportUrl() {
-    if (!importUrl.trim()) return;
-    setImporting(true);
-    try {
-      const resp = await fetch("/api/articles/import-url", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("lumen_token") },
-        body: JSON.stringify({ url: importUrl.trim() }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error);
-      setShowImport(false);
-      navigate(`/reading/${data.articleId}`);
-    } catch (e) {
-      alert("导入失败: " + e.message);
-    } finally {
-      setImporting(false);
-    }
-  }
 
   async function handleImportText() {
     if (!importTitle.trim() || !importText.trim()) return;
@@ -100,9 +86,15 @@ function ReadingList({ user }) {
   return (
     <AppShell active="reading" user={user} topbar={<TopBar title="阅读" right={
       <div style={{ display: "flex", gap: 6 }}>
-        <button className="btn ghost sm" onClick={() => setShowDiscover(true)}>
-          <Icon name="search" size={13} /> AI 发现
-        </button>
+        <input value={searchInput} onChange={e => setSearchInput(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && handleSearch()} placeholder="搜索本地阅读..."
+          style={{ height: 32, width: 150, padding: "0 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 12.5, color: "var(--ink)", outline: "none" }} />
+        <button className="btn ghost sm" onClick={handleSearch} aria-label="搜索"><Icon name="search" size={14} /></button>
+        <select value={level} onChange={e => { setPage(1); setLevel(e.target.value); }}
+          style={{ height: 32, borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--ink)", fontSize: 12.5, padding: "0 8px" }}>
+          <option value="">全部等级</option>
+          {["A2", "B1", "B2", "C1"].map(l => <option key={l} value={l}>{l}</option>)}
+        </select>
         <button className="btn primary sm" onClick={() => setShowImport(true)}>
           <Icon name="plus" size={13} /> 导入
         </button>
@@ -119,30 +111,13 @@ function ReadingList({ user }) {
                 <span style={{ fontSize: 16, fontWeight: 600 }}>导入文章</span>
                 <button className="btn ghost sm" onClick={() => setShowImport(false)}><Icon name="cross" size={14} /></button>
               </div>
-              <div style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: "1px solid var(--border)" }}>
-                {["url", "paste"].map(t => (
-                  <button key={t} className="btn ghost sm"
-                    onClick={() => setImportTab(t)}
-                    style={{ padding: "8px 16px", borderRadius: "8px 8px 0 0", fontWeight: importTab === t ? 600 : 400, color: importTab === t ? "var(--coral)" : "var(--ink-3)", borderBottom: importTab === t ? "2px solid var(--coral)" : "none" }}>
-                    {t === "url" ? "URL 导入" : "粘贴文本"}
-                  </button>
-                ))}
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <input type="text" value={importTitle} onChange={e => setImportTitle(e.target.value)} placeholder="文章标题"
+                  style={{ height: 40, padding: "0 14px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none" }} />
+                <textarea value={importText} onChange={e => setImportText(e.target.value)} placeholder="粘贴文章正文..."
+                  style={{ width: "100%", height: 200, padding: 14, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none", resize: "vertical", fontFamily: "var(--font-display)", lineHeight: 1.7 }} />
+                <button className="btn primary" onClick={handleImportText} disabled={importing || !importTitle.trim() || !importText.trim()}>{importing ? "导入中..." : "粘贴导入"}</button>
               </div>
-              {importTab === "url" ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <input type="url" value={importUrl} onChange={e => setImportUrl(e.target.value)} placeholder="https://example.com/article"
-                    style={{ height: 40, padding: "0 14px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none" }} />
-                  <button className="btn primary" onClick={handleImportUrl} disabled={importing || !importUrl.trim()}>{importing ? "导入中..." : "导入 URL"}</button>
-                </div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <input type="text" value={importTitle} onChange={e => setImportTitle(e.target.value)} placeholder="文章标题"
-                    style={{ height: 40, padding: "0 14px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none" }} />
-                  <textarea value={importText} onChange={e => setImportText(e.target.value)} placeholder="粘贴文章正文..."
-                    style={{ width: "100%", height: 200, padding: 14, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 14, color: "var(--ink)", outline: "none", resize: "vertical", fontFamily: "var(--font-display)", lineHeight: 1.7 }} />
-                  <button className="btn primary" onClick={handleImportText} disabled={importing || !importTitle.trim() || !importText.trim()}>{importing ? "导入中..." : "粘贴导入"}</button>
-                </div>
-              )}
             </div>
           </div>
         )}

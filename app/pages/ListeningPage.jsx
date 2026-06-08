@@ -7,6 +7,9 @@ function ListeningPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
+  const [level, setLevel] = useState("");
+  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const limit = 10;
 
   // Detail state
@@ -42,14 +45,19 @@ function ListeningPage() {
     setLoading(true);
     setError("");
     window.api
-      .listeningEpisodes({ page: String(page), limit: String(limit) })
+      .listeningEpisodes({ page: String(page), limit: String(limit), level, search })
       .then((data) => {
         setEpisodes(data.episodes);
         setTotal(data.total);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [page, view]);
+  }, [page, view, level, search]);
+
+  function handleSearch() {
+    setPage(1);
+    setSearch(searchInput.trim());
+  }
 
   // Navigate to detail
   function openEpisode(ep) {
@@ -210,7 +218,19 @@ function ListeningPage() {
     }
 
     return (
-      <AppShell active="listening" user={user} topbar={<TopBar title="听力" />}>
+      <AppShell active="listening" user={user} topbar={<TopBar title="听力" right={
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <input value={searchInput} onChange={e => setSearchInput(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && handleSearch()} placeholder="搜索本地听力..."
+            style={{ height: 32, width: 150, padding: "0 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", fontSize: 12.5, color: "var(--ink)", outline: "none" }} />
+          <button className="btn ghost sm" onClick={handleSearch} aria-label="搜索"><Icon name="search" size={14} /></button>
+          <select value={level} onChange={e => { setPage(1); setLevel(e.target.value); }}
+            style={{ height: 32, borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--ink)", fontSize: 12.5, padding: "0 8px" }}>
+            <option value="">全部等级</option>
+            {["A2", "B1", "B2", "C1"].map(l => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </div>
+      } />}>
         <div style={{ maxWidth: 800, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
           {episodes.length === 0 ? (
             <EmptyState

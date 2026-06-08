@@ -8,12 +8,9 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/tokens.css" />
   <link rel="stylesheet" href="/responsive.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; font-family: var(--font-sans, 'Geist', system-ui, sans-serif); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+    html, body { height: 100%; font-family: var(--font-sans, system-ui, sans-serif); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
     #root { height: 100%; }
   </style>
   <script>
@@ -30,9 +27,9 @@
 <body>
   <div id="root"></div>
 
-  <!-- React + ReactDOM from CDN (production minified) -->
-  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <!-- React + ReactDOM are vendored for offline local use. -->
+  <script src="/vendor/react.production.min.js"></script>
+  <script src="/vendor/react-dom.production.min.js"></script>
 
   <!-- Production bundle: all app code compiled + minified by esbuild -->
   <script src="/dist/app.bundle.js"></script>

@@ -16,6 +16,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, "请输入密码"),
 });
 
+export const localLoginSchema = z.object({
+  name: z.string().trim().min(1, "昵称不能为空").max(100).default("本地学习者"),
+});
+
 // ── Words ──
 export const addWordSchema = z.object({
   word: z.string().min(1, "请输入单词").max(100, "单词过长").transform((s) => s.trim().toLowerCase()),

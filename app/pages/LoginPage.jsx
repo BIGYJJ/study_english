@@ -1,6 +1,6 @@
 // Login / Register page
 function LoginPage() {
-  const { login, register, user } = useAuth();
+  const { login, localLogin, register, user } = useAuth();
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -54,6 +54,20 @@ function LoginPage() {
     }
   }
 
+  async function handleLocalLogin() {
+    setError("");
+    setFieldErrors({});
+    setSubmitting(true);
+    try {
+      await localLogin("本地学习者");
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   if (user) return null;
 
   return (
@@ -102,6 +116,15 @@ function LoginPage() {
                 boxShadow: mode === m ? "var(--shadow-sm)" : "none",
               }}>{m === "login" ? "登录" : "注册"}</button>
             ))}
+          </div>
+
+          <button className="btn primary lg" type="button" onClick={handleLocalLogin} disabled={submitting}
+            style={{ width: "100%", marginBottom: 16, height: 46, fontSize: 14 }}>
+            进入本地学习
+            <Icon name="arrowRight" size={15} />
+          </button>
+          <div style={{ fontSize: 11.5, color: "var(--ink-4)", margin: "-6px 0 20px", lineHeight: 1.6 }}>
+            不需要在线账号，学习记录只保存在这台电脑的 SQLite 数据库中。
           </div>
 
           <h2 className="serif" style={{ fontSize: 28, fontWeight: 500, margin: "0 0 6px" }}>

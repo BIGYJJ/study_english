@@ -27,6 +27,13 @@ function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function localLogin(name = "本地学习者") {
+    const data = await window.api.localLogin(name);
+    window.api.setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }
+
   async function register(name, email, password) {
     const data = await window.api.register(name, email, password);
     window.api.setToken(data.token);
@@ -41,7 +48,7 @@ function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, localLogin, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

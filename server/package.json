@@ -10,6 +10,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node -e \"import('./src/db/index.js').then(m => m.initializeDatabase())\"",
     "db:seed": "node src/db/seed.js",
+    "resources:import": "node scripts/import-local-resources.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint src/",

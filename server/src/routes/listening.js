@@ -3,7 +3,7 @@ import { Router } from "express";
 import { db, schema } from "../db/index.js";
 import { validate } from "../middleware/validation.js";
 import { dictationSchema } from "../lib/validation.js";
-import { eq, sql } from "drizzle-orm";
+import { and, desc, eq, like, or, sql } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
 
 const router = Router();
@@ -22,27 +22,37 @@ function splitSentences(transcript) {
 // GET /api/listening/episodes — list episodes with pagination
 router.get("/episodes", (req, res) => {
   try {
-    const { page = "1", limit = "10" } = req.query;
-    const offset = (parseInt(page) - 1) * parseInt(limit);
+    const { level, search, page = "1", limit = "10" } = req.query;
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 10));
+    const offset = (pageNum - 1) * limitNum;
+    const conditions = [];
+    if (level) conditions.push(eq(schema.listeningEpisodes.level, level));
+    if (search && String(search).trim()) {
+      const q = `%${String(search).trim()}%`;
+      conditions.push(or(
+        like(schema.listeningEpisodes.title, q),
+        like(schema.listeningEpisodes.source, q),
+        like(schema.listeningEpisodes.transcript, q)
+      ));
+    }
 
-    const total = db
-      .select()
-      .from(schema.listeningEpisodes)
-      .all().length;
+    let query = db.select().from(schema.listeningEpisodes);
+    if (conditions.length) query = query.where(and(...conditions));
 
-    const episodes = db
-      .select()
-      .from(schema.listeningEpisodes)
-      .orderBy(schema.listeningEpisodes.createdAt)
-      .limit(parseInt(limit))
+    const total = query.all().length;
+
+    const episodes = query
+      .orderBy(desc(schema.listeningEpisodes.createdAt))
+      .limit(limitNum)
       .offset(offset)
       .all();
 
     res.json({
       episodes,
       total,
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: pageNum,
+      limit: limitNum,
     });
   } catch (err) {
     logger.error({ err }, "Failed to fetch listening episodes");

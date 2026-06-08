@@ -51,8 +51,9 @@ const staticOpts = {
 };
 app.use(express.static(root, staticOpts));
 
-// GET / → the real app (production: precompiled bundle; dev: Babel in-browser)
-const appEntry = process.env.NODE_ENV === "production" ? "app-prod.html" : "app.html";
+// GET / → the real app. Use the precompiled local bundle by default so the app
+// works offline; set LUMEN_DEV_HTML=1 when editing JSX with in-browser Babel.
+const appEntry = process.env.LUMEN_DEV_HTML === "1" ? "app.html" : "app-prod.html";
 app.get("/", (_req, res) => {
   res.sendFile(path.join(root, appEntry));
 });

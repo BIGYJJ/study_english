@@ -1,6 +1,7 @@
 // Vocab — word list with real data
 function VocabPage() {
   const { user } = useAuth();
+  const [view, setView] = useState("review");
   const [words, setWords] = useState([]);
   const [total, setTotal] = useState(0);
   const [dueCount, setDueCount] = useState(0);
@@ -20,7 +21,10 @@ function VocabPage() {
     setLoading(true);
     setError("");
     try {
-      const data = await window.api.words({ search, page: String(page), limit: String(limit) });
+      const params = { search, page: String(page), limit: String(limit) };
+      const data = view === "dictionary"
+        ? await window.api.dictionaryWords(params)
+        : await window.api.words(params);
       setWords(data.words);
       setTotal(data.total);
     } catch (e) {
@@ -39,11 +43,11 @@ function VocabPage() {
     }
   }
 
-  useEffect(() => { loadWords(); loadDueCount(); }, [page, search]);
+  useEffect(() => { loadWords(); loadDueCount(); }, [page, search, view]);
 
   function handleSearch() {
     setPage(1);
-    setSearch(searchInput);
+    setSearch(searchInput.trim());
   }
 
   function handleSearchKey(e) {
@@ -64,8 +68,23 @@ function VocabPage() {
         setWarnings(null);
       }
       loadWords();
+      loadDueCount();
     } catch (e) {
       alert("添加失败: " + e.message);
+      setAddingWord(false);
+    }
+  }
+
+  async function handleAddDictionaryWord(word, event) {
+    event.stopPropagation();
+    setAddingWord(true);
+    try {
+      await window.api.addWord(word.word, false);
+      await loadWords();
+      await loadDueCount();
+    } catch (e) {
+      alert("加入复习失败: " + e.message);
+    } finally {
       setAddingWord(false);
     }
   }
@@ -74,6 +93,24 @@ function VocabPage() {
     <AppShell active="vocab" user={user} topbar={
       <TopBar title="词汇" right={
         <>
+          <div style={{ display: "flex", background: "var(--paper-2)", padding: 3, borderRadius: 9 }}>
+            {[
+              ["review", "我的复习"],
+              ["dictionary", "本地词典"],
+            ].map(([key, label]) => (
+              <button key={key} className="btn ghost sm" onClick={() => { setView(key); setPage(1); }}
+                style={{
+                  height: 28,
+                  padding: "0 10px",
+                  borderRadius: 7,
+                  background: view === key ? "var(--surface)" : "transparent",
+                  boxShadow: view === key ? "var(--shadow-sm)" : "none",
+                  color: view === key ? "var(--ink)" : "var(--ink-3)",
+                }}>
+                {label}
+              </button>
+            ))}
+          </div>
           <button className="btn outline sm" onClick={() => setShowAddWord(v => !v)}>
             <Icon name="plus" size={12} /> 添加单词
           </button>
@@ -94,7 +131,7 @@ function VocabPage() {
     }>
       <div style={{ maxWidth: 960, margin: "0 auto", padding: `24px var(--page-px) 60px` }}>
         {/* Due banner */}
-        {dueCount > 0 && (
+        {view === "review" && dueCount > 0 && (
           <Card padding={18} style={{ background: "linear-gradient(120deg, #FFFCF6 30%, #F1D9CC 130%)", border: "none", marginBottom: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
               <div>
@@ -150,13 +187,15 @@ function VocabPage() {
             <div style={{ width: 64, height: 64, borderRadius: 14, background: "var(--coral-soft)", color: "var(--coral)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
               <Icon name="layers" size={28} />
             </div>
-            <h3 className="serif" style={{ fontSize: 18, fontWeight: 500 }}>还没有词书</h3>
-            <p style={{ color: "var(--ink-3)", fontSize: 13, marginBottom: 16 }}>点击上方"添加单词"按钮导入词库</p>
-            <button className="btn primary sm" onClick={() => setShowAddWord(true)}>添加第一个单词</button>
+            <h3 className="serif" style={{ fontSize: 18, fontWeight: 500 }}>{view === "dictionary" ? "本地词典为空" : "还没有词书"}</h3>
+            <p style={{ color: "var(--ink-3)", fontSize: 13, marginBottom: 16 }}>
+              {view === "dictionary" ? "请运行 npm run resources:import 导入本地词典资源" : "点击上方“添加单词”按钮导入词库"}
+            </p>
+            {view === "review" && <button className="btn primary sm" onClick={() => setShowAddWord(true)}>添加第一个单词</button>}
           </div>
         ) : words.length === 0 && search ? (
           <div style={{ textAlign: "center", padding: 60 }}>
-            <p style={{ color: "var(--ink-3)", fontSize: 14 }}>未找到匹配 "{search}" 的单词</p>
+            <p style={{ color: "var(--ink-3)", fontSize: 14 }}>未找到匹配 “{search}” 的单词</p>
             <button className="btn ghost sm" onClick={() => { setSearch(""); setSearchInput(""); }}>清除搜索</button>
           </div>
         ) : (
@@ -179,12 +218,21 @@ function VocabPage() {
                   <div style={{ fontSize: 13, color: "var(--ink-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {w.definition}
                   </div>
-                  <Pill tone={w.stage >= 6 ? "sage" : w.stage > 0 ? "coral" : "neutral"} size="xs">
-                    {w.stage >= 6 ? "已掌握" : w.stage > 0 ? `阶段 ${w.stage}` : "新"}
+                  <Pill tone={w.inReview || w.stage != null ? (w.stage >= 6 ? "sage" : w.stage > 0 ? "coral" : "neutral") : "sky"} size="xs">
+                    {view === "dictionary"
+                      ? (w.inReview ? (w.stage >= 6 ? "已掌握" : w.stage > 0 ? `阶段 ${w.stage}` : "已加入") : w.level)
+                      : (w.stage >= 6 ? "已掌握" : w.stage > 0 ? `阶段 ${w.stage}` : "新")}
                   </Pill>
-                  <span style={{ fontSize: 12, color: w.nextReviewAt && w.nextReviewAt <= new Date().toISOString() ? "var(--coral)" : "var(--ink-3)", textAlign: "right", fontWeight: w.nextReviewAt && w.nextReviewAt <= new Date().toISOString() ? 500 : 400 }}>
-                    {w.nextReviewAt ? (new Date(w.nextReviewAt) <= new Date() ? "今天" : w.nextReviewAt.slice(0, 10)) : "从未复习"}
-                  </span>
+                  {view === "dictionary" && !w.inReview ? (
+                    <button className="btn ghost sm" onClick={(e) => handleAddDictionaryWord(w, e)} disabled={addingWord}
+                      style={{ justifySelf: "end" }}>
+                      加入复习
+                    </button>
+                  ) : (
+                    <span style={{ fontSize: 12, color: w.nextReviewAt && w.nextReviewAt <= new Date().toISOString() ? "var(--coral)" : "var(--ink-3)", textAlign: "right", fontWeight: w.nextReviewAt && w.nextReviewAt <= new Date().toISOString() ? 500 : 400 }}>
+                      {w.nextReviewAt ? (new Date(w.nextReviewAt) <= new Date() ? "今天" : w.nextReviewAt.slice(0, 10)) : (view === "dictionary" ? "已在复习" : "从未复习")}
+                    </span>
+                  )}
                 </div>
               ))}
             </Card>

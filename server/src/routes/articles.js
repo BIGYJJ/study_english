@@ -3,7 +3,7 @@ import { Router } from "express";
 import { db, schema } from "../db/index.js";
 import { validate } from "../middleware/validation.js";
 import { createArticleSchema } from "../lib/validation.js";
-import { eq, desc } from "drizzle-orm";
+import { and, desc, eq, like, or } from "drizzle-orm";
 import { Readability } from "@mozilla/readability";
 import { JSDOM } from "jsdom";
 import { isAIConfigured, explainWord } from "../lib/ai.js";
@@ -32,19 +32,31 @@ function isSSRF(url) {
 // GET /api/articles — article list
 router.get("/", (req, res) => {
   try {
-    const { level, page = "1", limit = "20" } = req.query;
+    const { level, search, page = "1", limit = "20" } = req.query;
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 20));
 
     let query = db.select().from(schema.articles);
-    if (level) query = query.where(eq(schema.articles.level, level));
+    const conditions = [];
+    if (level) conditions.push(eq(schema.articles.level, level));
+    if (search && String(search).trim()) {
+      const q = `%${String(search).trim()}%`;
+      conditions.push(or(
+        like(schema.articles.title, q),
+        like(schema.articles.source, q),
+        like(schema.articles.content, q)
+      ));
+    }
+    if (conditions.length) query = query.where(and(...conditions));
 
     const total = query.all().length;
     const rows = query
       .orderBy(desc(schema.articles.createdAt))
-      .limit(parseInt(limit))
-      .offset((parseInt(page) - 1) * parseInt(limit))
+      .limit(limitNum)
+      .offset((pageNum - 1) * limitNum)
       .all();
 
-    res.json({ articles: rows, total, page: parseInt(page), limit: parseInt(limit) });
+    res.json({ articles: rows, total, page: pageNum, limit: limitNum });
   } catch (err) {
     console.error("get articles error:", err);
     res.status(500).json({ error: "获取文章列表失败" });

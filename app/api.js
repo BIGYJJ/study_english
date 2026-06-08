@@ -46,6 +46,7 @@ window.api = {
 
   // Auth
   login: (email, password) => request("POST", "/auth/login", { email, password }),
+  localLogin: (name = "本地学习者") => request("POST", "/auth/local", { name }),
   register: (name, email, password) => request("POST", "/auth/register", { name, email, password }),
   me: () => request("GET", "/auth/me"),
 
@@ -58,6 +59,10 @@ window.api = {
   addWord: (word, autoEnrich = true) => request("POST", "/words", { word, autoEnrich }),
   reviewDue: (limit = 20) => request("GET", `/words/review/due?limit=${limit}`),
   submitReview: (userWordId, quality) => request("POST", "/words/review", { userWordId, quality }),
+  dictionaryWords: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request("GET", `/words/dictionary?${qs}`);
+  },
 
   // Articles
   articles: (params = {}) => {
